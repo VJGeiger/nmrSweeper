@@ -9,7 +9,8 @@ plot_nmr(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL)
 \arguments{
 \item{nmr_data}{A data frame from \code{\link{read_nmr_folder}}}
 
-\item{nucleus}{Character string selecting nucleus e.g. "31P", "11B", "13C"}
+\item{nucleus}{Character string selecting nucleus e.g. \code{"31P"},
+\code{"11B"}, \code{"13C"}.}
 
 \item{ppm_min}{Left limit of x-axis (remember: NMR x-axis is reversed).
 Defaults to max shift + 10 ppm.}

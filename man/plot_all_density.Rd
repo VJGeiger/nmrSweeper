@@ -14,7 +14,14 @@ plot_all_density(
   ppm_max = NULL,
   show_regions = FALSE,
   fill_regions = TRUE,
-  trim = TRUE
+  trim = TRUE,
+  rug = TRUE,
+  label_peaks = 5L,
+  conf_band = FALSE,
+  colour = "#4e79a7",
+  vline = NULL,
+  baseline = TRUE,
+  exclude_ranges = NULL
 )
 }
 \arguments{
@@ -45,13 +52,37 @@ Default TRUE.}
 \item{trim}{Logical. If TRUE (default), x axis is limited to the
 data range. If FALSE, expands to cover the full
 reference region range and pads with zeros.}
+
+\item{rug}{Logical. If TRUE (default), adds a rug plot of raw
+peak positions as tick marks below the x axis.}
+
+\item{label_peaks}{Integer. Number of tallest local maxima to label with
+their ppm value above the peak tip. 0 disables.
+Default 5.}
+
+\item{conf_band}{Logical. If TRUE, adds a shaded +/- 1 sigma ribbon
+around the accumulated curve. Default FALSE.}
+
+\item{colour}{Hex colour string used for the spectrum line, rug,
+ribbon, and peak labels. Default \code{"#4e79a7"}.}
+
+\item{vline}{Numeric vector of ppm positions at which to draw
+vertical reference lines. \code{NULL} draws none.}
+
+\item{baseline}{Logical. If TRUE (default), draws a solid line at
+y = 0 to anchor the spectrum visually.}
+
+\item{exclude_ranges}{A list of two-element numeric vectors specifying ppm
+ranges to exclude before accumulation, e.g.
+\code{list(c(1.5, 2.5), c(7.2, 7.4))} to remove
+solvent peaks. \code{NULL} excludes nothing.}
 }
 \value{
 A ggplot object.
 }
 \description{
 Peaks are binned using hierarchical clustering on a pairwise distance
-matrix — ensuring bin membership is order-independent. Each bin
+matrix -- ensuring bin membership is order-independent. Each bin
 contributes a Gaussian spike weighted by its peak count. The accumulated
 curve is normalised to 1. The Gaussian accumulation is fully vectorised
 via \code{outer()}.
