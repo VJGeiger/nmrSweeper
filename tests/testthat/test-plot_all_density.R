@@ -107,3 +107,34 @@ test_that("nmr_regions colour values are valid hex codes", {
   data(nmr_regions, package = "nmrSweeper")
   expect_true(all(grepl("^#[0-9A-Fa-f]{6}$", nmr_regions$colour)))
 })
+
+test_that("plot_all_density works with rug = FALSE", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  p <- suppressMessages(plot_all_density(nmr_data, nucleus = "11B", rug = FALSE))
+  expect_s3_class(p, "ggplot")
+})
+
+test_that("plot_all_density works with label_peaks = 0", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  p <- suppressMessages(plot_all_density(nmr_data, nucleus = "11B", label_peaks = 0))
+  expect_s3_class(p, "ggplot")
+})
+
+test_that("plot_all_density works with label_peaks = 3", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  p <- suppressMessages(plot_all_density(nmr_data, nucleus = "11B", label_peaks = 3))
+  expect_s3_class(p, "ggplot")
+})
+
+test_that("plot_all_density errors on negative label_peaks", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  expect_error(plot_all_density(nmr_data, nucleus = "11B", label_peaks = -1))
+})
+
+test_that("plot_all_density works with conf_band = TRUE", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  p <- suppressMessages(
+    plot_all_density(nmr_data, nucleus = "11B", conf_band = TRUE)
+  )
+  expect_s3_class(p, "ggplot")
+})

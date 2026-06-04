@@ -1,9 +1,11 @@
 # plot_all_density.R
 
+utils::globalVariables(c("ppm", "intensity", "ymin", "ymax"))
+
 #' Plot an accumulated pseudo-spectrum across all spectra
 #'
 #' Peaks are binned using hierarchical clustering on a pairwise distance
-#' matrix - ensuring bin membership is order-independent. Each bin
+#' matrix -- ensuring bin membership is order-independent. Each bin
 #' contributes a Gaussian spike weighted by its peak count. The accumulated
 #' curve is normalised to 1. The Gaussian accumulation is fully vectorised
 #' via \code{outer()}.
@@ -26,8 +28,18 @@
 #' @param trim         Logical. If TRUE (default), x axis is limited to the
 #'                     data range. If FALSE, expands to cover the full
 #'                     reference region range and pads with zeros.
+#' @param rug          Logical. If TRUE (default), adds a rug plot of raw
+#'                     peak positions as tick marks below the x axis.
+#' @param label_peaks  Integer. Number of tallest local maxima to label with
+#'                     their ppm value above the peak tip. 0 disables labels.
+#'                     Default 5.
+#' @param conf_band    Logical. If TRUE, adds a shaded +/- 1 sigma ribbon
+#'                     around the accumulated curve, showing how spread the
+#'                     contributing peaks are at each grid point.
+#'                     Default FALSE.
 #' @return A ggplot object.
-#' @importFrom ggplot2 ggplot aes geom_line scale_x_reverse scale_y_continuous
+#' @importFrom ggplot2 ggplot aes geom_line geom_rug geom_text geom_ribbon
+#' @importFrom ggplot2 scale_x_reverse scale_y_continuous
 #' @importFrom ggplot2 labs theme_minimal theme element_blank
 #' @importFrom stats dist hclust cutree median sd dnorm
 #' @export
@@ -40,9 +52,12 @@ plot_all_density <- function(nmr_data,
                              ppm_max      = NULL,
                              show_regions = FALSE,
                              fill_regions = TRUE,
-                             trim         = TRUE) {
+                             trim         = TRUE,
+                             rug          = TRUE,
+                             label_peaks  = 5L,
+                             conf_band    = FALSE) {
 
-  # - input validation --------------------------─
+  # -- input validation -------------------------------------------------------
   if (!is.data.frame(nmr_data))
     stop("`nmr_data` must be a data frame.")
   required_cols <- c("shift", "nucleus", "filename")
@@ -55,8 +70,11 @@ plot_all_density <- function(nmr_data,
     stop("`bin_width` must be a positive number.")
   if (!is.null(bw) && (!is.numeric(bw) || bw <= 0))
     stop("`bw` must be a positive number or NULL.")
+  if (!is.numeric(label_peaks) || length(label_peaks) != 1 || label_peaks < 0)
+    stop("`label_peaks` must be a single non-negative integer.")
+  label_peaks <- as.integer(label_peaks)
 
-  # - subset -------------------------------─
+  # -- subset -----------------------------------------------------------------
   sub <- nmr_data[nmr_data$nucleus == nucleus, ]
 
   if (nrow(sub) == 0)
@@ -65,7 +83,7 @@ plot_all_density <- function(nmr_data,
                paste(unique(nmr_data$nucleus), collapse = ", ")))
 
   if (any(is.na(sub$shift)))
-    warning("NA values in shift column - they will be ignored.")
+    warning("NA values in shift column will be ignored.")
   sub <- sub[!is.na(sub$shift), ]
 
   if (!all(is.numeric(sub$shift)))
@@ -73,7 +91,7 @@ plot_all_density <- function(nmr_data,
   if (any(!is.finite(sub$shift)))
     stop("shift column contains Inf or NaN values.")
 
-  # - axis limits -----------------------------─
+  # -- axis limits ------------------------------------------------------------
   if (is.null(ppm_min)) ppm_min <- max(sub$shift) + 5
   if (is.null(ppm_max)) ppm_max <- min(sub$shift) - 5
 
@@ -91,7 +109,7 @@ plot_all_density <- function(nmr_data,
 
   grid <- seq(plot_lo, plot_hi, length.out = n_grid)
 
-  # - hierarchical clustering binning (order-independent) ---------
+  # -- hierarchical clustering binning (order-independent) -------------------
   if (nrow(sub) > 1) {
     d      <- stats::dist(sub$shift)
     hc     <- stats::hclust(d, method = "complete")
@@ -100,13 +118,13 @@ plot_all_density <- function(nmr_data,
     labels <- 1L
   }
 
-  bin_centres <- tapply(sub$shift, labels, mean)
-  bin_counts  <- tabulate(labels)
+  bin_centres <- as.vector(tapply(sub$shift, labels, mean))
+  bin_counts  <- as.vector(tabulate(labels))
 
   message("Peaks before binning: ", nrow(sub))
   message("Bins after merging:   ", length(bin_centres))
 
-  # - bandwidth ------------------------------─
+  # -- bandwidth --------------------------------------------------------------
   has_width <- "width" %in% names(sub) && any(!is.na(sub$width))
   silverman <- max(0.9 * stats::sd(sub$shift) * nrow(sub)^(-1/5), 1e-4)
 
@@ -120,34 +138,49 @@ plot_all_density <- function(nmr_data,
 
   message("Sigma: ", round(sigma, 4), " ppm")
 
-  # - vectorised accumulation via outer() -----------------
-  # outer() produces an n_grid x n_bins matrix of dnorm values in one call;
-  # each column is weighted by bin count then summed across bins.
-  in_data     <- grid >= data_lo & grid <= data_hi
-  grid_data   <- grid[in_data]
+  # -- vectorised accumulation via outer() ------------------------------------
+  in_data   <- grid >= data_lo & grid <= data_hi
+  grid_data <- grid[in_data]
 
-  gauss_matrix  <- outer(grid_data, bin_centres,
-                         FUN = function(x, mu) dnorm(x, mean = mu, sd = sigma))
-  # weight each column by its bin count and sum rows
+  gauss_matrix     <- outer(grid_data, bin_centres,
+                            FUN = function(x, mu) dnorm(x, mean = mu, sd = sigma))
   accumulated_data <- as.vector(gauss_matrix %*% bin_counts)
 
-  # pad with zeros outside data range (for trim = FALSE)
+  # -- confidence band: weighted sd across bins at each grid point ------------
+  # initialise to NULL; only computed when conf_band = TRUE
+  sigma_band <- NULL
+
+  if (conf_band) {
+    weight_matrix   <- sweep(gauss_matrix, 2, bin_counts, `*`)
+    weight_sum      <- rowSums(weight_matrix)
+    weight_sum_safe <- pmax(weight_sum, .Machine$double.eps)
+    dist_sq_matrix  <- outer(grid_data, bin_centres, FUN = function(x, mu) (x - mu)^2)
+    sigma_band_data <- sqrt(rowSums(weight_matrix * dist_sq_matrix) / weight_sum_safe)
+  }
+
+  # -- pad with zeros outside data range (trim = FALSE) ----------------------
   accumulated <- numeric(n_grid)
   accumulated[in_data] <- accumulated_data
 
-  # - normalise ------------------------------─
-  accumulated <- accumulated / max(accumulated)
+  if (conf_band) {
+    sigma_band          <- numeric(n_grid)
+    sigma_band[in_data] <- sigma_band_data
+  }
+
+  # -- normalise --------------------------------------------------------------
+  acc_max     <- max(accumulated)
+  accumulated <- accumulated / acc_max
 
   plot_df <- data.frame(ppm = grid, intensity = accumulated)
 
-  # - build plot ------------------------------
+  # -- build plot -------------------------------------------------------------
   g <- ggplot2::ggplot(plot_df, ggplot2::aes(x = ppm, y = intensity)) +
     ggplot2::scale_x_reverse(limits = c(plot_hi, plot_lo)) +
     ggplot2::scale_y_continuous(limits = c(0, 1.05)) +
     ggplot2::labs(
       x     = paste0(nucleus, " Chemical Shift [ppm]"),
       y     = "Normalised intensity",
-      title = paste0(nucleus, " NMR \u2014 accumulated spectrum  (n = ",
+      title = paste0(nucleus, " NMR - accumulated spectrum  (n = ",
                      nrow(sub), " peaks, ",
                      length(unique(sub$filename)), " spectra, ",
                      length(bin_centres), " bins)")
@@ -158,6 +191,22 @@ plot_all_density <- function(nmr_data,
       panel.grid.major.y = ggplot2::element_blank()
     )
 
+  # ribbon behind everything else
+  if (conf_band && !is.null(sigma_band)) {
+    ribbon_df <- data.frame(
+      ppm  = grid,
+      ymin = pmax(accumulated - sigma_band / acc_max, 0),
+      ymax = pmin(accumulated + sigma_band / acc_max, 1.05)
+    )
+    g <- g + ggplot2::geom_ribbon(
+      data        = ribbon_df,
+      mapping     = ggplot2::aes(x = ppm, ymin = ymin, ymax = ymax),
+      fill        = "#4e79a7",
+      alpha       = 0.15,
+      inherit.aes = FALSE
+    )
+  }
+
   if (show_regions) {
     g <- add_reference_regions(g, nucleus,
                                plot_lo      = plot_lo,
@@ -165,5 +214,50 @@ plot_all_density <- function(nmr_data,
                                fill_regions = fill_regions)
   }
 
-  g + ggplot2::geom_line(colour = "#4e79a7", linewidth = 0.7)
+  # spectrum line
+  g <- g + ggplot2::geom_line(colour = "#4e79a7", linewidth = 0.7)
+
+  # rug of raw peak positions
+  if (rug) {
+    rug_df <- data.frame(ppm = sub$shift)
+    g <- g + ggplot2::geom_rug(
+      data        = rug_df,
+      mapping     = ggplot2::aes(x = ppm),
+      sides       = "b",
+      colour      = "#4e79a7",
+      alpha       = 0.5,
+      linewidth   = 0.3,
+      inherit.aes = FALSE
+    )
+  }
+
+  # peak labels at local maxima
+  if (label_peaks > 0L) {
+    n_acc  <- length(accumulated)
+    is_max <- c(FALSE,
+                accumulated[2:(n_acc - 1)] > accumulated[1:(n_acc - 2)] &
+                accumulated[2:(n_acc - 1)] > accumulated[3:n_acc],
+                FALSE)
+    max_idx <- which(is_max)
+    if (length(max_idx) == 0) max_idx <- which.max(accumulated)
+
+    max_idx  <- max_idx[order(accumulated[max_idx], decreasing = TRUE)]
+    max_idx  <- max_idx[seq_len(min(label_peaks, length(max_idx)))]
+
+    label_df <- data.frame(
+      ppm       = grid[max_idx],
+      intensity = accumulated[max_idx],
+      label     = sprintf("%.2f", grid[max_idx])
+    )
+    g <- g + ggplot2::geom_text(
+      data        = label_df,
+      mapping     = ggplot2::aes(x = ppm, y = intensity, label = label),
+      vjust       = -0.5,
+      size        = 2.8,
+      colour      = "#4e79a7",
+      inherit.aes = FALSE
+    )
+  }
+
+  g
 }
