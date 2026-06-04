@@ -11,7 +11,7 @@
 nmrSweeper reads picked peaks from MestReNova-exported JCAMP-DX (probably more coming) files across an entire lab's folder structure if desired.
 This enables interactive NMR maps for specified nucleii that allow identification of recurring contaminant peaks, but also outlier detection.
 
-## A problem that is always ignored!
+## Needle in a hay stack - A problem that is always ignored!
 
 In a busy synthetic chemistry lab, contaminant peaks especially in heteroNMR spectra (<sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P) often go unnoticed because spectra are checked individually. 
 nmrSweeper aggregates all picked peaks lab-wide so that a peak appearing across multiple researchers' samples stands out immediately.
