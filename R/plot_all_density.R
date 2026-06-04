@@ -2,36 +2,34 @@
 
 #' Plot an accumulated pseudo-spectrum across all spectra
 #'
-#' Peaks within \code{bin_width} ppm of each other are merged into a single
-#' weighted-average position before accumulation. Each merged peak then
-#' contributes a Gaussian spike of height proportional to the number of
-#' peaks that fell into that bin. The result is normalised to 1 and returned
-#' as a plain ggplot object.
+#' Peaks are binned using hierarchical clustering on a pairwise distance
+#' matrix - ensuring bin membership is order-independent. Each bin
+#' contributes a Gaussian spike weighted by its peak count. The accumulated
+#' curve is normalised to 1. The Gaussian accumulation is fully vectorised
+#' via \code{outer()}.
 #'
 #' @param nmr_data     A data frame from \code{\link{read_nmr_folder}}.
 #' @param nucleus      Character string selecting nucleus, e.g. \code{"11B"}.
-#' @param bin_width    Binning window in ppm. Peaks within this distance are
-#'                     merged to their weighted-average shift. Default 0.5 ppm.
-#' @param bw           Gaussian sigma in ppm for each spike. NULL uses per-peak
+#' @param bin_width    Binning window in ppm passed to \code{stats::cutree}
+#'                     as \code{h}. Peaks closer than this are merged.
+#'                     Default 0.5 ppm.
+#' @param bw           Gaussian sigma in ppm. \code{NULL} uses median peak
 #'                     width from data, falling back to Silverman's rule.
 #' @param n_grid       Number of points on the ppm axis. Default 4000.
 #' @param ppm_min      Left limit (higher ppm). Defaults to max(shift) + 5.
 #' @param ppm_max      Right limit (lower ppm). Defaults to min(shift) - 5.
+#' @param show_regions Logical. If TRUE, adds reference shift bands.
+#'                     Only supported for \code{"11B"}, \code{"31P"},
+#'                     \code{"13C"}. Default FALSE.
 #' @param fill_regions Logical. Passed to \code{\link{add_reference_regions}}.
-#'                     If TRUE (default), draws semi-transparent background fills.
-#'                     Only relevant when \code{show_regions = TRUE}.
-#' @param show_regions Logical. If TRUE, adds reference shift bands from
-#'                     \code{\link{nmr_reference_regions}}. Only supported for
-#'                     \code{"11B"}, \code{"31P"}, \code{"13C"}.
-#'                     Default FALSE.
-#' @param trim         Logical. If TRUE (default), the x axis is limited to the
-#'                     range covered by the data. If FALSE, the axis expands to
-#'                     the full range of the reference regions for this nucleus
-#'                     and the spectrum is padded with zeros outside the data
-#'                     range.
+#'                     Default TRUE.
+#' @param trim         Logical. If TRUE (default), x axis is limited to the
+#'                     data range. If FALSE, expands to cover the full
+#'                     reference region range and pads with zeros.
 #' @return A ggplot object.
 #' @importFrom ggplot2 ggplot aes geom_line scale_x_reverse scale_y_continuous
 #' @importFrom ggplot2 labs theme_minimal theme element_blank
+#' @importFrom stats dist hclust cutree median sd dnorm
 #' @export
 plot_all_density <- function(nmr_data,
                              nucleus,
@@ -44,85 +42,105 @@ plot_all_density <- function(nmr_data,
                              fill_regions = TRUE,
                              trim         = TRUE) {
 
-  # ── subset ──────────────────────────────────────────────────────────────
+  # - input validation --------------------------─
+  if (!is.data.frame(nmr_data))
+    stop("`nmr_data` must be a data frame.")
+  required_cols <- c("shift", "nucleus", "filename")
+  missing_cols  <- setdiff(required_cols, names(nmr_data))
+  if (length(missing_cols) > 0)
+    stop(paste("Missing required columns:", paste(missing_cols, collapse = ", ")))
+  if (!is.character(nucleus) || length(nucleus) != 1)
+    stop("`nucleus` must be a single character string.")
+  if (!is.numeric(bin_width) || bin_width <= 0)
+    stop("`bin_width` must be a positive number.")
+  if (!is.null(bw) && (!is.numeric(bw) || bw <= 0))
+    stop("`bw` must be a positive number or NULL.")
+
+  # - subset -------------------------------─
   sub <- nmr_data[nmr_data$nucleus == nucleus, ]
 
-  if (nrow(sub) == 0) {
-    stop(paste(
-      "No data found for nucleus:", nucleus,
-      "\nAvailable nuclei:", paste(unique(nmr_data$nucleus), collapse = ", ")
-    ))
-  }
+  if (nrow(sub) == 0)
+    stop(paste("No data found for nucleus:", nucleus,
+               "\nAvailable nuclei:",
+               paste(unique(nmr_data$nucleus), collapse = ", ")))
 
-  # ── data range (always derived from actual shifts) ───────────────────────
-  if (is.null(ppm_min)) ppm_min <- max(sub$shift, na.rm = TRUE) + 5
-  if (is.null(ppm_max)) ppm_max <- min(sub$shift, na.rm = TRUE) - 5
+  if (any(is.na(sub$shift)))
+    warning("NA values in shift column - they will be ignored.")
+  sub <- sub[!is.na(sub$shift), ]
+
+  if (!all(is.numeric(sub$shift)))
+    stop("shift column must be numeric.")
+  if (any(!is.finite(sub$shift)))
+    stop("shift column contains Inf or NaN values.")
+
+  # - axis limits -----------------------------─
+  if (is.null(ppm_min)) ppm_min <- max(sub$shift) + 5
+  if (is.null(ppm_max)) ppm_max <- min(sub$shift) - 5
 
   data_lo <- min(ppm_min, ppm_max)
   data_hi <- max(ppm_min, ppm_max)
 
-  # ── plot range: expand to reference regions when trim = FALSE ────────────
   if (!trim && show_regions) {
-    refs     <- nmr_reference_regions(nucleus)
-    plot_lo  <- min(data_lo, min(refs$xmin))
-    plot_hi  <- max(data_hi, max(refs$xmax))
+    refs    <- nmr_reference_regions(nucleus)
+    plot_lo <- min(data_lo, min(refs$xmin))
+    plot_hi <- max(data_hi, max(refs$xmax))
   } else {
-    plot_lo  <- data_lo
-    plot_hi  <- data_hi
+    plot_lo <- data_lo
+    plot_hi <- data_hi
   }
 
   grid <- seq(plot_lo, plot_hi, length.out = n_grid)
 
-  # ── binning ──────────────────────────────────────────────────────────────
-  shifts_sorted <- sort(sub$shift)
-  bins <- list()
-  used <- logical(length(shifts_sorted))
-
-  for (i in seq_along(shifts_sorted)) {
-    if (used[i]) next
-    in_bin     <- !used & abs(shifts_sorted - shifts_sorted[i]) <= bin_width
-    bin_shifts <- shifts_sorted[in_bin]
-    bins       <- c(bins, list(list(centre = mean(bin_shifts),
-                                    count  = sum(in_bin))))
-    used[in_bin] <- TRUE
+  # - hierarchical clustering binning (order-independent) ---------
+  if (nrow(sub) > 1) {
+    d      <- stats::dist(sub$shift)
+    hc     <- stats::hclust(d, method = "complete")
+    labels <- stats::cutree(hc, h = bin_width)
+  } else {
+    labels <- 1L
   }
 
-  bin_centres <- sapply(bins, `[[`, "centre")
-  bin_counts  <- sapply(bins, `[[`, "count")
+  bin_centres <- tapply(sub$shift, labels, mean)
+  bin_counts  <- tabulate(labels)
 
   message("Peaks before binning: ", nrow(sub))
   message("Bins after merging:   ", length(bin_centres))
 
-  # ── bandwidth ────────────────────────────────────────────────────────────
+  # - bandwidth ------------------------------─
   has_width <- "width" %in% names(sub) && any(!is.na(sub$width))
-  silverman <- max(0.9 * sd(sub$shift, na.rm = TRUE) * nrow(sub)^(-1/5), 1e-4)
+  silverman <- max(0.9 * stats::sd(sub$shift) * nrow(sub)^(-1/5), 1e-4)
 
   sigma <- if (!is.null(bw)) {
     bw
   } else if (has_width) {
-    median(sub$width, na.rm = TRUE)
+    stats::median(sub$width, na.rm = TRUE)
   } else {
     silverman
   }
 
   message("Sigma: ", round(sigma, 4), " ppm")
 
-  # ── accumulate ───────────────────────────────────────────────────────────
-  # Only evaluate Gaussians at grid points within the data range;
-  # points outside are left at zero (the padding for trim = FALSE).
-  accumulated <- numeric(n_grid)
+  # - vectorised accumulation via outer() -----------------
+  # outer() produces an n_grid x n_bins matrix of dnorm values in one call;
+  # each column is weighted by bin count then summed across bins.
   in_data     <- grid >= data_lo & grid <= data_hi
+  grid_data   <- grid[in_data]
 
-  for (i in seq_along(bin_centres)) {
-    accumulated[in_data] <- accumulated[in_data] +
-      bin_counts[i] * dnorm(grid[in_data], mean = bin_centres[i], sd = sigma)
-  }
+  gauss_matrix  <- outer(grid_data, bin_centres,
+                         FUN = function(x, mu) dnorm(x, mean = mu, sd = sigma))
+  # weight each column by its bin count and sum rows
+  accumulated_data <- as.vector(gauss_matrix %*% bin_counts)
 
+  # pad with zeros outside data range (for trim = FALSE)
+  accumulated <- numeric(n_grid)
+  accumulated[in_data] <- accumulated_data
+
+  # - normalise ------------------------------─
   accumulated <- accumulated / max(accumulated)
 
   plot_df <- data.frame(ppm = grid, intensity = accumulated)
 
-  # ── build plot ───────────────────────────────────────────────────────────
+  # - build plot ------------------------------
   g <- ggplot2::ggplot(plot_df, ggplot2::aes(x = ppm, y = intensity)) +
     ggplot2::scale_x_reverse(limits = c(plot_hi, plot_lo)) +
     ggplot2::scale_y_continuous(limits = c(0, 1.05)) +
@@ -141,7 +159,9 @@ plot_all_density <- function(nmr_data,
     )
 
   if (show_regions) {
-    g <- add_reference_regions(g, nucleus, plot_lo = plot_lo, plot_hi = plot_hi,
+    g <- add_reference_regions(g, nucleus,
+                               plot_lo      = plot_lo,
+                               plot_hi      = plot_hi,
                                fill_regions = fill_regions)
   }
 

@@ -9,18 +9,33 @@
 #' @return A data frame with columns: shift, height, width, nucleus, solvent,
 #'         filename, researcher. Returns NULL if no peak table is found or
 #'         the file cannot be parsed.
-#' @importFrom utils read.table
 #' @export
 read_mestreanova_jdx <- function(filepath) {
+
+  # - input validation ---------------------------
+  if (!is.character(filepath) || length(filepath) != 1)
+    stop("`filepath` must be a single character string.")
 
   if (!file.exists(filepath)) {
     warning(paste("File not found:", filepath))
     return(NULL)
   }
 
+  ext <- tolower(sub(".*\\.", "", basename(filepath)))
+  if (!ext %in% c("jdx", "jcamp", "dx")) {
+    warning(paste("Unexpected file extension '", ext,
+                  "' for:", basename(filepath),
+                  "- expected .jdx, .jcamp, or .dx"))
+  }
+
   lines <- readLines(filepath, warn = FALSE)
 
-  # --- Find the PEAK TABLE block ---
+  if (length(lines) == 0) {
+    warning(paste("File is empty:", basename(filepath)))
+    return(NULL)
+  }
+
+  # - find the PEAK TABLE block ----------------------─
   peak_block_start <- grep("^##DATA TYPE=\\s*NMR PEAK TABLE", lines)
 
   if (length(peak_block_start) == 0) {
@@ -40,7 +55,7 @@ read_mestreanova_jdx <- function(filepath) {
 
   block_lines <- lines[peak_block_start:block_end]
 
-  # --- Extract nucleus from peak table block ---
+  # - extract nucleus ---------------------------─
   nucleus_line <- grep("^##\\.OBSERVE NUCLEUS=", block_lines, value = TRUE)
   nucleus <- if (length(nucleus_line) > 0) {
     gsub("^##\\.OBSERVE NUCLEUS=\\s*\\^?", "", nucleus_line[1])
@@ -48,7 +63,7 @@ read_mestreanova_jdx <- function(filepath) {
     NA_character_
   }
 
-  # --- Extract solvent (scan whole file, lives in block 2) ---
+  # - extract solvent ---------------------------─
   solvent_line <- grep("^##\\.SOLVENT NAME=", lines, value = TRUE)
   solvent <- if (length(solvent_line) > 0) {
     trimws(gsub("^##\\.SOLVENT NAME=\\s*", "", solvent_line[1]))
@@ -56,7 +71,7 @@ read_mestreanova_jdx <- function(filepath) {
     NA_character_
   }
 
-  # --- Extract peak table data ---
+  # - extract peak table data -----------------------─
   peak_start <- grep("^##PEAK TABLE=", block_lines)
   peak_end   <- grep("^##\\$MNOVA/PEAK_DATA_TABLE=", block_lines)
 
@@ -73,12 +88,15 @@ read_mestreanova_jdx <- function(filepath) {
     return(NULL)
   }
 
-  # --- Parse peak lines (shift,height,width) ---
+  # - parse peak lines (shift,height,width) ----------------
   split_peaks <- strsplit(peak_lines, ",")
-  col_counts  <- sapply(split_peaks, length)
+  col_counts  <- lengths(split_peaks)
 
   if (any(col_counts != 3)) {
-    warning(paste("Unexpected peak format in:", basename(filepath)))
+    warning(paste("Unexpected peak format in:", basename(filepath),
+                  "- expected 3 columns, got rows with",
+                  paste(unique(col_counts[col_counts != 3]), collapse = ", "),
+                  "columns. These rows are dropped."))
     split_peaks <- split_peaks[col_counts == 3]
   }
 
@@ -87,15 +105,34 @@ read_mestreanova_jdx <- function(filepath) {
   df <- as.data.frame(do.call(rbind, split_peaks), stringsAsFactors = FALSE)
   colnames(df) <- c("shift", "height", "width")
 
-  df$shift      <- as.numeric(df$shift)
-  df$height     <- as.numeric(df$height)
-  df$width      <- as.numeric(df$width)
+  df$shift  <- suppressWarnings(as.numeric(df$shift))
+  df$height <- suppressWarnings(as.numeric(df$height))
+  df$width  <- suppressWarnings(as.numeric(df$width))
+
+  # - post-parse validation ------------------------─
+  n_na_shift <- sum(is.na(df$shift))
+  if (n_na_shift > 0)
+    warning(paste(n_na_shift, "shift value(s) could not be parsed as numeric in:",
+                  basename(filepath)))
+
+  if (all(is.na(df$shift))) {
+    warning(paste("All shifts are NA after parsing, skipping:", basename(filepath)))
+    return(NULL)
+  }
+
+  # basic sanity: NMR shifts should be in a plausible range
+  # flag anything outside -300 to 300 ppm as suspicious
+  extreme <- !is.na(df$shift) & (df$shift < -300 | df$shift > 300)
+  if (any(extreme))
+    warning(paste(sum(extreme), "shift(s) outside [-300, 300] ppm in:",
+                  basename(filepath), "- check units."))
+
   df$nucleus    <- nucleus
   df$solvent    <- solvent
   df$filename   <- basename(filepath)
   df$researcher <- basename(dirname(filepath))
 
-  return(df)
+  df
 }
 
 
@@ -111,20 +148,22 @@ read_mestreanova_jdx <- function(filepath) {
 #' @export
 read_nmr_folder <- function(folder) {
 
-  if (!dir.exists(folder)) {
+  if (!is.character(folder) || length(folder) != 1)
+    stop("`folder` must be a single character string.")
+
+  if (!dir.exists(folder))
     stop(paste("Folder not found:", folder))
-  }
 
   all_files <- list.files(
     folder,
-    pattern     = "\\.(jdx|jcamp)$",
+    pattern     = "\\.(jdx|jcamp|dx)$",
     recursive   = TRUE,
     full.names  = TRUE,
     ignore.case = TRUE
   )
 
   if (length(all_files) == 0) {
-    warning("No .jdx or .jcamp files found in folder.")
+    warning("No .jdx, .jcamp, or .dx files found in folder.")
     return(data.frame())
   }
 
@@ -138,7 +177,8 @@ read_nmr_folder <- function(folder) {
     return(data.frame())
   }
 
-  message(paste("Successfully parsed", length(results), "of", length(all_files), "files."))
+  message(paste("Successfully parsed", length(results), "of",
+                length(all_files), "files."))
 
   do.call(rbind, results)
 }

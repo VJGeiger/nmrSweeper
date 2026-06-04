@@ -94,6 +94,7 @@ nmr_reference_regions <- function(nucleus) {
 #' @return The ggplot object with annotations added.
 #' @importFrom ggplot2 annotate scale_y_continuous
 #' @importFrom grid arrow unit
+#' @importFrom utils globalVariables
 #' @export
 add_reference_regions <- function(g,
                                    nucleus,

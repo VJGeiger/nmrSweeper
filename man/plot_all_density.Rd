@@ -22,10 +22,11 @@ plot_all_density(
 
 \item{nucleus}{Character string selecting nucleus, e.g. \code{"11B"}.}
 
-\item{bin_width}{Binning window in ppm. Peaks within this distance are
-merged to their weighted-average shift. Default 0.5 ppm.}
+\item{bin_width}{Binning window in ppm passed to \code{stats::cutree}
+as \code{h}. Peaks closer than this are merged.
+Default 0.5 ppm.}
 
-\item{bw}{Gaussian sigma in ppm for each spike. NULL uses per-peak
+\item{bw}{Gaussian sigma in ppm. \code{NULL} uses median peak
 width from data, falling back to Silverman's rule.}
 
 \item{n_grid}{Number of points on the ppm axis. Default 4000.}
@@ -34,28 +35,24 @@ width from data, falling back to Silverman's rule.}
 
 \item{ppm_max}{Right limit (lower ppm). Defaults to min(shift) - 5.}
 
-\item{show_regions}{Logical. If TRUE, adds reference shift bands from
-\code{\link{nmr_reference_regions}}. Only supported for
-\code{"11B"}, \code{"31P"}, \code{"13C"}.
-Default FALSE.}
+\item{show_regions}{Logical. If TRUE, adds reference shift bands.
+Only supported for \code{"11B"}, \code{"31P"},
+\code{"13C"}. Default FALSE.}
 
 \item{fill_regions}{Logical. Passed to \code{\link{add_reference_regions}}.
-If TRUE (default), draws semi-transparent background fills.
-Only relevant when \code{show_regions = TRUE}.}
+Default TRUE.}
 
-\item{trim}{Logical. If TRUE (default), the x axis is limited to the
-range covered by the data. If FALSE, the axis expands to
-the full range of the reference regions for this nucleus
-and the spectrum is padded with zeros outside the data
-range.}
+\item{trim}{Logical. If TRUE (default), x axis is limited to the
+data range. If FALSE, expands to cover the full
+reference region range and pads with zeros.}
 }
 \value{
 A ggplot object.
 }
 \description{
-Peaks within \code{bin_width} ppm of each other are merged into a single
-weighted-average position before accumulation. Each merged peak then
-contributes a Gaussian spike of height proportional to the number of
-peaks that fell into that bin. The result is normalised to 1 and returned
-as a plain ggplot object.
+Peaks are binned using hierarchical clustering on a pairwise distance
+matrix — ensuring bin membership is order-independent. Each bin
+contributes a Gaussian spike weighted by its peak count. The accumulated
+curve is normalised to 1. The Gaussian accumulation is fully vectorised
+via \code{outer()}.
 }

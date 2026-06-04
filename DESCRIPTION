@@ -9,13 +9,13 @@ Description: Reads picked peaks from MestReNova-exported JCAMP-DX files recursiv
     by researcher, and produces interactive stacked plots for visual quality control.
     Particularly useful for detecting recurring contaminant peaks across multiple
     researchers in heteroNMR spectra (31P, 11B, 13C etc.).
-License: MIT
+License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
-    dplyr,
     ggplot2,
-    plotly
+    plotly,
+    utils
 Suggests:
     stringr
 URL: https://github.com/VJGEiger/nmrSweeper
