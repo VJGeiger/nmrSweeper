@@ -30,7 +30,7 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [ ] 1D heatstrip
 - [ ] decomposition of data onto users
 - [ ] overview statistics and user-resolved statistics
-- 
+- [ ] deconvolution of multipletts
 
 ---
 

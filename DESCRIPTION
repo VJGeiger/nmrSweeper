@@ -21,3 +21,6 @@ Suggests:
 URL: https://github.com/VJGEiger/nmrSweeper
 BugReports: https://github.com/VJGeiger/nmrSweeper/issues
 Config/roxygen2/version: 8.0.0
+Depends: 
+    R (>= 3.5)
+LazyData: true
