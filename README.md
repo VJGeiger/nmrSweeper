@@ -13,7 +13,7 @@ This enables interactive NMR maps for specified nucleii that allow identificatio
 
 ## A problem that is always ignored!
 
-In a busy synthetic chemistry lab, contaminant peaks especially in heteroNMR spectra (^13^C, ^11^B, ^31^P) often go unnoticed because spectra are checked individually. 
+In a busy synthetic chemistry lab, contaminant peaks especially in heteroNMR spectra (<sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P) often go unnoticed because spectra are checked individually. 
 nmrSweeper aggregates all picked peaks lab-wide so that a peak appearing across multiple researchers' samples stands out immediately.
 With aggregated data, outliers can be detected and matched even if a research has already left the group.
 
@@ -141,4 +141,4 @@ plot_all_density(example_31P, nucleus = "31P",
 - MestReNova JCAMP-DX export only
 - Reads picked peaks only - does not parse raw spectral data
 - The reagions are not fact-checked yet
-- Regions only available for: ^13^C, ^11^B, ^31^P
+- Regions only available for: <sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P
