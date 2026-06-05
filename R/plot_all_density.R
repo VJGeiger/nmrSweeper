@@ -1,6 +1,6 @@
 # plot_all_density.R
 
-utils::globalVariables(c("ppm", "intensity", "ymin", "ymax"))
+utils::globalVariables(c("ppm", "intensity", "linewidth_val"))
 
 #' Plot an accumulated pseudo-spectrum across all spectra
 #'
@@ -33,10 +33,15 @@ utils::globalVariables(c("ppm", "intensity", "ymin", "ymax"))
 #' @param label_peaks    Integer. Number of tallest local maxima to label with
 #'                       their ppm value above the peak tip. 0 disables.
 #'                       Default 5.
-#' @param conf_band      Logical. If TRUE, adds a shaded +/- 1 sigma ribbon
-#'                       around the accumulated curve. Default FALSE.
+#' @param vary_linewidth Logical. If TRUE, the line thickness at each grid
+#'                       point scales with the number of spectra contributing
+#'                       to that region -- thicker where more peaks agree,
+#'                       thinner in sparse regions. Default FALSE.
+#' @param lw_range       Numeric vector of length 2 giving the minimum and
+#'                       maximum line width when \code{vary_linewidth = TRUE}.
+#'                       Default \code{c(0.3, 2.0)}.
 #' @param colour         Hex colour string used for the spectrum line, rug,
-#'                       ribbon, and peak labels. Default \code{"#4e79a7"}.
+#'                       and peak labels. Default \code{"#4e79a7"}.
 #' @param vline          Numeric vector of ppm positions at which to draw
 #'                       vertical reference lines. \code{NULL} draws none.
 #' @param baseline       Logical. If TRUE (default), draws a solid line at
@@ -46,9 +51,9 @@ utils::globalVariables(c("ppm", "intensity", "ymin", "ymax"))
 #'                       \code{list(c(1.5, 2.5), c(7.2, 7.4))} to remove
 #'                       solvent peaks. \code{NULL} excludes nothing.
 #' @return A ggplot object.
-#' @importFrom ggplot2 ggplot aes geom_line geom_rug geom_text geom_ribbon
+#' @importFrom ggplot2 ggplot aes geom_line geom_rug geom_text
 #' @importFrom ggplot2 geom_vline geom_hline scale_x_reverse scale_y_continuous
-#' @importFrom ggplot2 labs theme_minimal theme element_blank
+#' @importFrom ggplot2 scale_linewidth_identity labs theme_minimal theme element_blank
 #' @importFrom stats dist hclust cutree median sd dnorm
 #' @export
 plot_all_density <- function(nmr_data,
@@ -63,12 +68,13 @@ plot_all_density <- function(nmr_data,
                              trim           = TRUE,
                              rug            = TRUE,
                              label_peaks    = 5L,
-                             conf_band      = FALSE,
+                             vary_linewidth = FALSE,
+                             lw_range       = c(0.3, 2.0),
                              colour         = "#4e79a7",
                              vline          = NULL,
                              baseline       = TRUE,
                              exclude_ranges = NULL) {
-
+  
   # -- input validation -------------------------------------------------------
   if (!is.data.frame(nmr_data))
     stop("`nmr_data` must be a data frame.")
@@ -85,6 +91,8 @@ plot_all_density <- function(nmr_data,
   if (!is.numeric(label_peaks) || length(label_peaks) != 1 || label_peaks < 0)
     stop("`label_peaks` must be a single non-negative integer.")
   label_peaks <- as.integer(label_peaks)
+  if (!is.numeric(lw_range) || length(lw_range) != 2 || any(lw_range <= 0))
+    stop("`lw_range` must be a two-element positive numeric vector.")
   if (!is.character(colour) || length(colour) != 1 ||
       !grepl("^#[0-9A-Fa-f]{6}$", colour))
     stop("`colour` must be a single hex colour string, e.g. \"#4e79a7\".")
@@ -97,24 +105,24 @@ plot_all_density <- function(nmr_data,
     if (any(bad))
       stop("`exclude_ranges` entries must each be a two-element numeric vector.")
   }
-
+  
   # -- subset -----------------------------------------------------------------
   sub <- nmr_data[nmr_data$nucleus == nucleus, ]
-
+  
   if (nrow(sub) == 0)
     stop(paste("No data found for nucleus:", nucleus,
                "\nAvailable nuclei:",
                paste(unique(nmr_data$nucleus), collapse = ", ")))
-
+  
   if (any(is.na(sub$shift)))
     warning("NA values in shift column will be ignored.")
   sub <- sub[!is.na(sub$shift), ]
-
+  
   if (!all(is.numeric(sub$shift)))
     stop("shift column must be numeric.")
   if (any(!is.finite(sub$shift)))
     stop("shift column contains Inf or NaN values.")
-
+  
   # -- exclude ranges ---------------------------------------------------------
   if (!is.null(exclude_ranges)) {
     keep <- rep(TRUE, nrow(sub))
@@ -130,14 +138,14 @@ plot_all_density <- function(nmr_data,
     if (nrow(sub) == 0)
       stop("No peaks remain after applying exclude_ranges.")
   }
-
+  
   # -- axis limits ------------------------------------------------------------
   if (is.null(ppm_min)) ppm_min <- max(sub$shift) + 5
   if (is.null(ppm_max)) ppm_max <- min(sub$shift) - 5
-
+  
   data_lo <- min(ppm_min, ppm_max)
   data_hi <- max(ppm_min, ppm_max)
-
+  
   if (!trim && show_regions) {
     refs    <- nmr_reference_regions(nucleus)
     plot_lo <- min(data_lo, min(refs$xmin))
@@ -146,9 +154,9 @@ plot_all_density <- function(nmr_data,
     plot_lo <- data_lo
     plot_hi <- data_hi
   }
-
+  
   grid <- seq(plot_lo, plot_hi, length.out = n_grid)
-
+  
   # -- hierarchical clustering binning ----------------------------------------
   if (nrow(sub) > 1) {
     d      <- stats::dist(sub$shift)
@@ -157,65 +165,61 @@ plot_all_density <- function(nmr_data,
   } else {
     labels <- 1L
   }
-
+  
   bin_centres <- as.vector(tapply(sub$shift, labels, mean))
   bin_counts  <- as.vector(tabulate(labels))
-
+  
   message("Peaks before binning: ", nrow(sub))
   message("Bins after merging:   ", length(bin_centres))
-
+  
   # -- bandwidth --------------------------------------------------------------
   has_width <- "width" %in% names(sub) && any(!is.na(sub$width))
   silverman <- max(0.9 * stats::sd(sub$shift) * nrow(sub)^(-1/5), 1e-4)
-
+  
   sigma <- if (!is.null(bw)) bw
-           else if (has_width) stats::median(sub$width, na.rm = TRUE)
-           else silverman
-
+  else if (has_width) stats::median(sub$width, na.rm = TRUE)
+  else silverman
+  
   message("Sigma: ", round(sigma, 4), " ppm")
-
+  
   # -- vectorised accumulation ------------------------------------------------
   in_data   <- grid >= data_lo & grid <= data_hi
   grid_data <- grid[in_data]
-
+  
   gauss_matrix     <- outer(grid_data, bin_centres,
                             FUN = function(x, mu) dnorm(x, mean = mu, sd = sigma))
   accumulated_data <- as.vector(gauss_matrix %*% bin_counts)
-
-  # -- confidence band --------------------------------------------------------
-  sigma_band <- NULL
-
-  if (conf_band) {
-    weight_matrix   <- sweep(gauss_matrix, 2, bin_counts, `*`)
-    weight_sum_safe <- pmax(rowSums(weight_matrix), .Machine$double.eps)
-    dist_sq_matrix  <- outer(grid_data, bin_centres,
-                             FUN = function(x, mu) (x - mu)^2)
-    sigma_band_data <- sqrt(rowSums(weight_matrix * dist_sq_matrix) /
-                              weight_sum_safe)
-  }
-
+  
   # -- pad outside data range -------------------------------------------------
   accumulated <- numeric(n_grid)
   accumulated[in_data] <- accumulated_data
-
-  if (conf_band) {
-    sigma_band          <- numeric(n_grid)
-    sigma_band[in_data] <- sigma_band_data
-  }
-
+  
   # -- normalise --------------------------------------------------------------
   acc_max     <- max(accumulated)
   accumulated <- accumulated / acc_max
-
-  plot_df <- data.frame(ppm = grid, intensity = accumulated)
-
+  
+  # -- vary_linewidth: scale line thickness by normalised accumulated value ---
+  # Each grid point gets a linewidth proportional to its intensity.
+  # This encodes "how many spectra agree here" directly in the line thickness.
+  if (vary_linewidth) {
+    lw_vals <- lw_range[1] + accumulated * (lw_range[2] - lw_range[1])
+  } else {
+    lw_vals <- rep(0.7, n_grid)
+  }
+  
+  plot_df <- data.frame(
+    ppm           = grid,
+    intensity     = accumulated,
+    linewidth_val = lw_vals
+  )
+  
   # -- subtitle ---------------------------------------------------------------
   sub_txt <- paste0("sigma = ", round(sigma, 3),
                     " ppm  |  bin_width = ", bin_width, " ppm")
   if (!is.null(exclude_ranges))
     sub_txt <- paste0(sub_txt, "  |  ", length(exclude_ranges),
                       " range(s) excluded")
-
+  
   # -- build plot -------------------------------------------------------------
   g <- ggplot2::ggplot(plot_df, ggplot2::aes(x = ppm, y = intensity)) +
     ggplot2::scale_x_reverse(limits = c(plot_hi, plot_lo)) +
@@ -234,23 +238,7 @@ plot_all_density <- function(nmr_data,
       panel.grid.minor   = ggplot2::element_blank(),
       panel.grid.major.y = ggplot2::element_blank()
     )
-
-  # ribbon behind everything
-  if (conf_band && !is.null(sigma_band)) {
-    ribbon_df <- data.frame(
-      ppm  = grid,
-      ymin = pmax(accumulated - sigma_band / acc_max, 0),
-      ymax = pmin(accumulated + sigma_band / acc_max, 1.05)
-    )
-    g <- g + ggplot2::geom_ribbon(
-      data        = ribbon_df,
-      mapping     = ggplot2::aes(x = ppm, ymin = ymin, ymax = ymax),
-      fill        = colour,
-      alpha       = 0.15,
-      inherit.aes = FALSE
-    )
-  }
-
+  
   # reference regions
   if (show_regions) {
     g <- add_reference_regions(g, nucleus,
@@ -258,24 +246,32 @@ plot_all_density <- function(nmr_data,
                                plot_hi      = plot_hi,
                                fill_regions = fill_regions)
   }
-
+  
   # baseline
   if (baseline) {
     g <- g + ggplot2::geom_hline(yintercept = 0, linewidth = 0.4,
-                                  colour = "grey40")
+                                 colour = "grey40")
   }
-
+  
   # vertical reference lines
   if (!is.null(vline)) {
     g <- g + ggplot2::geom_vline(xintercept = vline,
-                                  linetype  = "dashed",
-                                  linewidth = 0.4,
-                                  colour    = "grey40")
+                                 linetype  = "dashed",
+                                 linewidth = 0.4,
+                                 colour    = "grey40")
   }
-
-  # spectrum line
-  g <- g + ggplot2::geom_line(colour = colour, linewidth = 0.7)
-
+  
+  # spectrum line — fixed or varying width
+  if (vary_linewidth) {
+    g <- g + ggplot2::geom_line(
+      ggplot2::aes(linewidth = linewidth_val),
+      colour = colour
+    ) +
+      ggplot2::scale_linewidth_identity()
+  } else {
+    g <- g + ggplot2::geom_line(colour = colour, linewidth = 0.7)
+  }
+  
   # rug
   if (rug) {
     rug_df <- data.frame(ppm = sub$shift)
@@ -289,20 +285,20 @@ plot_all_density <- function(nmr_data,
       inherit.aes = FALSE
     )
   }
-
+  
   # peak labels at local maxima
   if (label_peaks > 0L) {
     n_acc   <- length(accumulated)
     is_max  <- c(FALSE,
                  accumulated[2:(n_acc - 1)] > accumulated[1:(n_acc - 2)] &
-                 accumulated[2:(n_acc - 1)] > accumulated[3:n_acc],
+                   accumulated[2:(n_acc - 1)] > accumulated[3:n_acc],
                  FALSE)
     max_idx <- which(is_max)
     if (length(max_idx) == 0) max_idx <- which.max(accumulated)
-
+    
     max_idx  <- max_idx[order(accumulated[max_idx], decreasing = TRUE)]
     max_idx  <- max_idx[seq_len(min(label_peaks, length(max_idx)))]
-
+    
     label_df <- data.frame(
       ppm       = grid[max_idx],
       intensity = accumulated[max_idx],
@@ -317,6 +313,6 @@ plot_all_density <- function(nmr_data,
       inherit.aes = FALSE
     )
   }
-
+  
   g
 }
