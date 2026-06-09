@@ -181,10 +181,11 @@ plot_all_density <- function(nmr_data,
   
   # -- build plot -------------------------------------------------------------
   g <- ggplot2::ggplot(plot_df, ggplot2::aes(
-    x    = ppm,
-    y    = intensity,
-    text = paste0("ppm: ", round(ppm, 3),
-                  "\nIntensity: ", round(intensity, 3))
+    x     = ppm,
+    y     = intensity,
+    group = 1,
+    text  = paste0("ppm: ", round(ppm, 3),
+                   "\nIntensity: ", round(intensity, 3))
   )) +
     ggplot2::scale_x_reverse(limits = c(plot_hi, plot_lo)) +
     ggplot2::scale_y_continuous(limits = c(0, 1.05)) +
