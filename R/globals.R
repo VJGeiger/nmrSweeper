@@ -20,6 +20,8 @@ utils::globalVariables(c(
   "n_spectra",
   "researchers",
   "y_val",
+  # find_similar_peaks
+  "delta",
   # nmr_regions dataset
   "nmr_regions"
 ))
