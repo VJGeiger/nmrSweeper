@@ -7,14 +7,13 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 ## v0.2.0 - new features
 - [x] rename `plot_nmr()` to `plot_nmr_map()`: avoiding confusion later
 - [x] `summarise_density()`: creating a table for the plot and option to extract data
-- [ ] `find_similar_peaks()`: simple peak nearest-neighbour recognition. Best with adaptable plotting/sorting.
-- [ ] `cluster_peaks()`: explicit clustering of spectra
-- [ ] `read_nmr_folder()`: cache parameter and save in .rda
-- [ ] `plot_nmr_bulk()` for a broad sweep of a bigger folder with different NMRs
-- [ ] non-interactive and interactive plots
-- [ ] introduce NMR solvents (filters, effects)
+- [x] `find_similar_peaks()`: simple peak nearest-neighbour recognition. Best with adaptable plotting/sorting.
+- [x] `read_nmr_folder()`: cache parameter and save in .rda
+- [x] `plot_nmr_bulk()` for a broad sweep of a bigger folder with different NMRs
+- [x] non-interactive and interactive plots
+- [x] introduce NMR solvents (filters, effects)
+- [x] include date extraction for all necessary functions 
 - [ ] researcher from filename fall back extract from jdx
-- [ ] include date extraction for all necessary functions 
 - [ ] change the vignette: unstead of getting started: case study, add a gif in the readme
 - [ ] update the workflow file 
 

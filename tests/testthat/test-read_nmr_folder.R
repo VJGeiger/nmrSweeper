@@ -10,11 +10,17 @@ test_that("read_nmr_folder returns a data frame", {
   expect_s3_class(result, "data.frame")
 })
 
-test_that("read_nmr_folder result has all expected columns", {
+test_that("read_nmr_folder result has all expected columns including date", {
   skip_if_not(dir.exists(example_dir), "Example data not found")
   result <- suppressMessages(read_nmr_folder(example_dir))
   expect_named(result, c("shift", "height", "width", "nucleus",
-                          "solvent", "filename", "researcher"))
+                          "solvent", "date", "filename", "researcher"))
+})
+
+test_that("date column is Date class after read_nmr_folder", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  result <- suppressMessages(read_nmr_folder(example_dir))
+  expect_s3_class(result$date, "Date")
 })
 
 # --- content ---
@@ -49,6 +55,35 @@ test_that("all shift values in plausible ppm range", {
   expect_true(all(result$shift > -300 & result$shift < 300))
 })
 
+# --- cache ---
+
+test_that("read_nmr_folder cache creates rda file", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  cache_file <- tempfile(fileext = ".rda")
+  on.exit(unlink(cache_file))
+  suppressMessages(read_nmr_folder(example_dir, cache = cache_file))
+  expect_true(file.exists(cache_file))
+})
+
+test_that("read_nmr_folder cache returns same data on second call", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  cache_file <- tempfile(fileext = ".rda")
+  on.exit(unlink(cache_file))
+  r1 <- suppressMessages(read_nmr_folder(example_dir, cache = cache_file))
+  r2 <- suppressMessages(read_nmr_folder(example_dir, cache = cache_file))
+  expect_equal(nrow(r1), nrow(r2))
+  expect_equal(sort(unique(r1$filename)), sort(unique(r2$filename)))
+})
+
+test_that("date column is Date class after loading from cache", {
+  skip_if_not(dir.exists(example_dir), "Example data not found")
+  cache_file <- tempfile(fileext = ".rda")
+  on.exit(unlink(cache_file))
+  suppressMessages(read_nmr_folder(example_dir, cache = cache_file))
+  result <- suppressMessages(read_nmr_folder(example_dir, cache = cache_file))
+  expect_s3_class(result$date, "Date")
+})
+
 # --- known data checks ---
 
 test_that("contaminant peak visible in CD spectra around -5.3 ppm in 31P", {
@@ -75,6 +110,6 @@ test_that("read_nmr_folder errors on vector input", {
 
 test_that("read_nmr_folder returns empty data frame for folder with no jdx files", {
   empty_dir <- tempdir()
-  result    <- suppressWarnings(read_nmr_folder(empty_dir))
+  result    <- suppressWarnings(suppressMessages(read_nmr_folder(empty_dir)))
   expect_equal(nrow(result), 0)
 })

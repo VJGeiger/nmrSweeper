@@ -12,11 +12,11 @@ test_that("read_mestreanova_jdx returns a data frame", {
   expect_s3_class(result, "data.frame")
 })
 
-test_that("read_mestreanova_jdx returns expected columns", {
+test_that("read_mestreanova_jdx returns expected columns including date", {
   skip_if_not(file.exists(single_file), "Example data not found")
   result <- read_mestreanova_jdx(single_file)
   expect_named(result, c("shift", "height", "width", "nucleus",
-                          "solvent", "filename", "researcher"))
+                          "solvent", "date", "filename", "researcher"))
 })
 
 test_that("read_mestreanova_jdx parses correct number of peaks", {
@@ -43,6 +43,12 @@ test_that("width column is numeric", {
   skip_if_not(file.exists(single_file), "Example data not found")
   result <- read_mestreanova_jdx(single_file)
   expect_type(result$width, "double")
+})
+
+test_that("date column is Date class", {
+  skip_if_not(file.exists(single_file), "Example data not found")
+  result <- read_mestreanova_jdx(single_file)
+  expect_s3_class(result$date, "Date")
 })
 
 # --- metadata extraction ---
@@ -95,6 +101,24 @@ test_that("no NA shifts in parsed file", {
   skip_if_not(file.exists(single_file), "Example data not found")
   result <- read_mestreanova_jdx(single_file)
   expect_false(any(is.na(result$shift)))
+})
+
+test_that("date is NA when LONGDATE field absent", {
+  tmp <- tempfile(fileext = ".jdx")
+  # write minimal JDX without LONGDATE
+  writeLines(c(
+    "##TITLE= test",
+    "##DATA TYPE= NMR PEAK TABLE",
+    "##.OBSERVE NUCLEUS= ^11B",
+    "##.SOLVENT NAME= CDCl3",
+    "##PEAK TABLE= (XY..XY)",
+    "3.0,1000000,0.1",
+    "##$MNOVA/PEAK_DATA_TABLE=",
+    "##END="
+  ), tmp)
+  result <- read_mestreanova_jdx(tmp)
+  expect_true(is.na(result$date[1]))
+  unlink(tmp)
 })
 
 # --- input validation ---
