@@ -55,3 +55,9 @@ rsconnect/
 vignettes/.quarto/
 /doc/
 /Meta/
+
+# NMR data cache
+*.rda
+!data/*.rda
+!data/nmr_regions.rda
+!data/example_31P.rda
