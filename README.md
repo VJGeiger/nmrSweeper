@@ -65,7 +65,7 @@ library(nmrSweeper)
 nmr_data <- read_nmr_folder("path/to/NMR/")
 
 # Interactive stacked plot for a single nucleus
-plot_nmr(nmr_data, nucleus = "31P")
+plot_nmr_map(nmr_data, nucleus = "31P")
 ```
 Hover over any point to see file name, researcher, chemical shift, and solvent.
 
@@ -79,7 +79,7 @@ example_folder <- system.file("example_data", package = "nmrSweeper")
 nmr_data <- read_nmr_folder(example_folder)
 
 # overview of all picked peaks per spectrum
-plot_nmr(nmr_data, nucleus = "11B")
+plot_nmr_map(nmr_data, nucleus = "11B")
 
 # accumulated pseudo-spectrum with reference regions
 plot_all_density(nmr_data, nucleus = "11B", show_regions = TRUE)
@@ -87,7 +87,7 @@ plot_all_density(nmr_data, nucleus = "11B", show_regions = TRUE)
 # built-in synthetic 31P dataset — three researchers, one shared mystery peak
 data(example_31P)
 
-plot_nmr(example_31P, nucleus = "31P")
+plot_nmr_map(example_31P, nucleus = "31P")
 
 ```
 ![Interactive 31P NMR peak overview plot](man/figures/basic31P.png)

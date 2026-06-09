@@ -1,4 +1,4 @@
-# plot_nmr.R
+# plot_nmr_map.R
 # Interactive stacked NMR plot from parsed peak data
 
 utils::globalVariables(c("shift", "filename", "researcher", "solvent"))
@@ -15,7 +15,7 @@ utils::globalVariables(c("shift", "filename", "researcher", "solvent"))
 #' @importFrom ggplot2 ggplot aes geom_point scale_x_reverse labs theme_minimal theme element_blank
 #' @importFrom plotly ggplotly
 #' @export
-plot_nmr <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL) {
+plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL) {
 
   # -- input validation -------------------------------------------------------
   if (!is.data.frame(nmr_data))

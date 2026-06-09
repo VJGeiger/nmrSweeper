@@ -4,18 +4,9 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 
 ---
 
-## v0.1.0 - needs to be done beforehand
-- [x] Define tests for testthis
-- [x] Run R CMD checks
-- [x] workflow for github to check
-- [x] add reference data for showing regions of the nmr spectrum as a proof-of-concept
-- [x] Enhance the early readme documentation  
-- [x] pkdown site
-
----
-
 ## v0.2.0 - new features
-- [ ] `summarise_density()`: creating a table for the plot and option to extract data
+- [x] rename `plot_nmr()` to `plot_nmr_map()`: avoiding confusion later
+- [x] `summarise_density()`: creating a table for the plot and option to extract data
 - [ ] `find_similar_peaks()`: simple peak nearest-neighbour recognition. Best with adaptable plotting/sorting.
 - [ ] `cluster_peaks()`: explicit clustering of spectra
 - [ ] `read_nmr_folder()`: cache parameter and save in .rda
@@ -24,7 +15,8 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [ ] introduce NMR solvents (filters, effects)
 - [ ] researcher from filename fall back extract from jdx
 - [ ] include date extraction for all necessary functions 
-- [ ] change the vignette
+- [ ] change the vignette: unstead of getting started: case study, add a gif in the readme
+- [ ] update the workflow file 
 
 ---
 
@@ -53,3 +45,12 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 ## Done
 
 - [x] Initial proof-of-concept script (original research script)
+
+### v0.1.0 - early draft
+- [x] Define tests for testthis
+- [x] Run R CMD checks
+- [x] workflow for github to check
+- [x] add reference data for showing regions of the nmr spectrum as a proof-of-concept
+- [x] Enhance the early readme documentation  
+- [x] pkdown site
+

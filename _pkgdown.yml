@@ -34,7 +34,7 @@ reference:
   - title: "Visualisation"
     desc: "Interactive and static NMR plots"
     contents:
-      - plot_nmr
+      - plot_nmr_map
       - plot_all_density
   - title: "Reference regions"
     desc: "Chemical shift reference data and annotations"

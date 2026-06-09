@@ -72,14 +72,14 @@ str(example_31P)
 
 ---
 
-## Interactive peak overview — `plot_nmr()`
+## Interactive peak overview — `plot_nmr_map()`
 
-`plot_nmr()` produces an interactive stacked plot of all picked peaks for 
+`plot_nmr_map()` produces an interactive stacked plot of all picked peaks for 
 a given nucleus. Each row is one spectrum, coloured by researcher. Hover 
 over any point to see the file name, researcher, chemical shift, and solvent.
 
-```{r plot_nmr}
-plot_nmr(example_31P, nucleus = "31P")
+```{r plot_nmr_map}
+plot_nmr_map(example_31P, nucleus = "31P")
 ```
 
 Three researchers are immediately visible:
@@ -198,7 +198,7 @@ library(nmrSweeper)
 nmr_data <- read_nmr_folder("path/to/NMR/")
 
 # overview
-plot_nmr(nmr_data, nucleus = "31P")
+plot_nmr_map(nmr_data, nucleus = "31P")
 
 # accumulated spectrum
 plot_all_density(nmr_data,

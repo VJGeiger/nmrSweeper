@@ -203,5 +203,5 @@ add_reference_regions <- function(g,
 #'   solvent, filename, researcher.
 #' @examples
 #' data(example_31P)
-#' plot_nmr(example_31P, nucleus = "31P")
+#' plot_nmr_map(example_31P, nucleus = "31P")
 "example_31P"
