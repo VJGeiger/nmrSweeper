@@ -4,10 +4,15 @@
 \alias{read_nmr_folder}
 \title{Read all JDX/JCAMP files from a folder recursively}
 \usage{
-read_nmr_folder(folder)
+read_nmr_folder(folder, cache = NULL)
 }
 \arguments{
-\item{folder}{Path to the root folder to search}
+\item{folder}{Path to the root folder to search.}
+
+\item{cache}{Optional path to an \code{.rda} file for caching parsed
+results, e.g. \code{"nmr_cache.rda"}. If the file exists,
+only new files are parsed and appended to the cache. If
+\code{NULL} (default), no caching is used.}
 }
 \value{
 A data frame combining all parsed peak tables. Files with no
@@ -17,4 +22,10 @@ peaks or parse errors are skipped with a warning.
 Searches a folder and all subfolders for .jdx and .jcamp files,
 parses each one, and returns a combined data frame. The immediate
 parent folder of each file is used as the researcher identifier.
+}
+\details{
+Optionally caches the parsed result to an \code{.rda} file. On subsequent
+calls with the same cache path, only new files (not present in the cache)
+are parsed and appended -- making repeated analysis much faster on large
+folder structures.
 }

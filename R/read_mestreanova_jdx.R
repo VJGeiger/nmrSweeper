@@ -12,7 +12,7 @@
 #' @export
 read_mestreanova_jdx <- function(filepath) {
 
-  # - input validation ---------------------------
+  # -- input validation -------------------------------------------------------
   if (!is.character(filepath) || length(filepath) != 1)
     stop("`filepath` must be a single character string.")
 
@@ -35,7 +35,7 @@ read_mestreanova_jdx <- function(filepath) {
     return(NULL)
   }
 
-  # - find the PEAK TABLE block ----------------------─
+  # -- find the PEAK TABLE block -----------------------------------------------
   peak_block_start <- grep("^##DATA TYPE=\\s*NMR PEAK TABLE", lines)
 
   if (length(peak_block_start) == 0) {
@@ -55,7 +55,7 @@ read_mestreanova_jdx <- function(filepath) {
 
   block_lines <- lines[peak_block_start:block_end]
 
-  # - extract nucleus ---------------------------─
+  # -- extract nucleus ---------------------------------------------------------
   nucleus_line <- grep("^##\\.OBSERVE NUCLEUS=", block_lines, value = TRUE)
   nucleus <- if (length(nucleus_line) > 0) {
     gsub("^##\\.OBSERVE NUCLEUS=\\s*\\^?", "", nucleus_line[1])
@@ -63,7 +63,7 @@ read_mestreanova_jdx <- function(filepath) {
     NA_character_
   }
 
-  # - extract solvent ---------------------------─
+  # -- extract solvent ---------------------------------------------------------
   solvent_line <- grep("^##\\.SOLVENT NAME=", lines, value = TRUE)
   solvent <- if (length(solvent_line) > 0) {
     trimws(gsub("^##\\.SOLVENT NAME=\\s*", "", solvent_line[1]))
@@ -71,7 +71,7 @@ read_mestreanova_jdx <- function(filepath) {
     NA_character_
   }
 
-  # - extract peak table data -----------------------─
+  # -- extract peak table data -------------------------------------------------
   peak_start <- grep("^##PEAK TABLE=", block_lines)
   peak_end   <- grep("^##\\$MNOVA/PEAK_DATA_TABLE=", block_lines)
 
@@ -88,7 +88,7 @@ read_mestreanova_jdx <- function(filepath) {
     return(NULL)
   }
 
-  # - parse peak lines (shift,height,width) ----------------
+  # -- parse peak lines (shift, height, width) ---------------------------------
   split_peaks <- strsplit(peak_lines, ",")
   col_counts  <- lengths(split_peaks)
 
@@ -109,7 +109,7 @@ read_mestreanova_jdx <- function(filepath) {
   df$height <- suppressWarnings(as.numeric(df$height))
   df$width  <- suppressWarnings(as.numeric(df$width))
 
-  # - post-parse validation ------------------------─
+  # -- post-parse validation ---------------------------------------------------
   n_na_shift <- sum(is.na(df$shift))
   if (n_na_shift > 0)
     warning(paste(n_na_shift, "shift value(s) could not be parsed as numeric in:",
@@ -120,8 +120,6 @@ read_mestreanova_jdx <- function(filepath) {
     return(NULL)
   }
 
-  # basic sanity: NMR shifts should be in a plausible range
-  # flag anything outside -300 to 300 ppm as suspicious
   extreme <- !is.na(df$shift) & (df$shift < -300 | df$shift > 300)
   if (any(extreme))
     warning(paste(sum(extreme), "shift(s) outside [-300, 300] ppm in:",
@@ -142,11 +140,20 @@ read_mestreanova_jdx <- function(filepath) {
 #' parses each one, and returns a combined data frame. The immediate
 #' parent folder of each file is used as the researcher identifier.
 #'
-#' @param folder Path to the root folder to search
+#' Optionally caches the parsed result to an \code{.rda} file. On subsequent
+#' calls with the same cache path, only new files (not present in the cache)
+#' are parsed and appended -- making repeated analysis much faster on large
+#' folder structures.
+#'
+#' @param folder Path to the root folder to search.
+#' @param cache  Optional path to an \code{.rda} file for caching parsed
+#'               results, e.g. \code{"nmr_cache.rda"}. If the file exists,
+#'               only new files are parsed and appended to the cache. If
+#'               \code{NULL} (default), no caching is used.
 #' @return A data frame combining all parsed peak tables. Files with no
 #'         peaks or parse errors are skipped with a warning.
 #' @export
-read_nmr_folder <- function(folder) {
+read_nmr_folder <- function(folder, cache = NULL) {
 
   if (!is.character(folder) || length(folder) != 1)
     stop("`folder` must be a single character string.")
@@ -154,6 +161,10 @@ read_nmr_folder <- function(folder) {
   if (!dir.exists(folder))
     stop(paste("Folder not found:", folder))
 
+  if (!is.null(cache) && (!is.character(cache) || length(cache) != 1))
+    stop("`cache` must be a single character string path or NULL.")
+
+  # -- find all files ---------------------------------------------------------
   all_files <- list.files(
     folder,
     pattern     = "\\.(jdx|jcamp|dx)$",
@@ -167,18 +178,79 @@ read_nmr_folder <- function(folder) {
     return(data.frame())
   }
 
-  message(paste("Found", length(all_files), "files. Parsing..."))
+  # -- load cache if it exists ------------------------------------------------
+  cached_data   <- NULL
+  cached_files  <- character(0)
 
-  results <- lapply(all_files, read_mestreanova_jdx)
+  if (!is.null(cache) && file.exists(cache)) {
+    env <- new.env(parent = emptyenv())
+    load(cache, envir = env)
+    if (exists("nmr_cache", envir = env)) {
+      cached_data  <- env$nmr_cache
+      cached_files <- unique(cached_data$.filepath)
+      message("Cache loaded: ", nrow(cached_data), " peaks from ",
+              length(cached_files), " previously parsed file(s).")
+    }
+  }
+
+  # -- determine which files are new ------------------------------------------
+  new_files <- all_files[!all_files %in% cached_files]
+
+  if (length(new_files) == 0) {
+    message("No new files found -- returning cached data.")
+    return(cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE])
+  }
+
+  message("Found ", length(new_files), " new file(s) to parse",
+          if (!is.null(cache) && length(cached_files) > 0)
+            paste0(" (", length(cached_files), " already cached)")
+          else "", "...")
+
+  # -- parse new files --------------------------------------------------------
+  results <- lapply(new_files, read_mestreanova_jdx)
   results <- Filter(Negate(is.null), results)
 
-  if (length(results) == 0) {
+  if (length(results) == 0 && is.null(cached_data)) {
     warning("No peak data could be extracted from any file.")
     return(data.frame())
   }
 
-  message(paste("Successfully parsed", length(results), "of",
-                length(all_files), "files."))
+  message("Successfully parsed ", length(results), " of ",
+          length(new_files), " new file(s).")
 
-  do.call(rbind, results)
+  # -- combine with cache -----------------------------------------------------
+  if (length(results) > 0) {
+    new_data <- do.call(rbind, results)
+
+    # store full filepath internally for cache tracking
+    new_data$.filepath <- new_files[
+      new_files %in% file.path(dirname(new_files),
+                               new_data$filename)
+    ][seq_len(nrow(new_data))]
+
+    # safer filepath assignment
+    fp_lookup <- setNames(new_files, basename(new_files))
+    new_data$.filepath <- fp_lookup[new_data$filename]
+
+    combined <- if (!is.null(cached_data)) {
+      rbind(cached_data, new_data)
+    } else {
+      new_data
+    }
+
+    # -- save updated cache ---------------------------------------------------
+    if (!is.null(cache)) {
+      nmr_cache <- combined
+      save(nmr_cache, file = cache)
+      message("Cache updated: ", nrow(combined), " peaks from ",
+              length(unique(combined$.filepath)), " file(s) saved to ",
+              basename(cache))
+    }
+
+    # return without the internal .filepath column
+    return(combined[, !names(combined) %in% ".filepath", drop = FALSE])
+  }
+
+  # no new results but cache exists
+  cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE]
 }
