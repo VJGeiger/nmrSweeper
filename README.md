@@ -26,7 +26,7 @@ With aggregated data, outliers can be detected and matched even if a researcher 
 
 ## Contents
 
-- [Why jdx?](#why-jdx?)
+- [Why jdx?](#why-jdx)
 - [Workflow](#workflow-of-nmrsweeper)
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -108,17 +108,15 @@ plot_all_density(nmr_data, nucleus = "11B", show_regions = TRUE)
 # built-in synthetic 31P dataset — three researchers, one shared mystery peak
 data(example_31P)
 
-plot_nmr_map(example_31P, nucleus = "31P")
+plot_nmr_map(example_31P, nucleus = "31P", show_legend = TRUE)
 
 ```
 ![Interactive 31P NMR peak overview](man/figures/basic31P.png)
 
-## Accumulated results
+### Accumulated results
 To gain a high-level overview you can use `plot_all_density()`
 ```r
 library(nmrSweeper)
-
-data(example_31P)
 
 # the accumulated plot reveals a recurring peak around 42 ppm
 # shared by researchers CD and EF -- likely OPPh3 contamination
@@ -126,7 +124,15 @@ plot_all_density(example_31P, nucleus = "31P",
                  show_regions = TRUE,
                  label_peaks  = 5)
 ```
-![Accumulated 31P NMR pseudo-spectrum](man/figures/plot_all_desnity_31P_example.png)
+This gives an output describing the process:
+
+```
+Peaks before binning: 27
+Clusters after merging: 11
+Sigma: 0.13 ppm
+...
+```
+![Accumulated 31P NMR pseudo-spectrum](man/figures/plot_all_density_31P_example.png)
 
 The accumulation uses two key parameters: 
 `bin_width` controls how close two peaks must be (in ppm) to be merged into one cluster, 
@@ -141,7 +147,7 @@ plot_all_density(example_31P, nucleus = "31P",
                  label_peaks  = 5,
                  bw = 1.0)
 ```
-![Accumulated 31P NMR pseudo-spectrum high bandwidth](man/figures/plot_all_desnity_31P_example_highbw.png)
+![Accumulated 31P NMR pseudo-spectrum high bandwidth](man/figures/plot_all_density_31P_example_highbw.png)
 
 One can set a target window with `ppm_min` and `ppm_max`. A selection of 
 `label_peaks = x` allows to label the top `x` peaks with the corresponding ppm value
@@ -154,7 +160,7 @@ plot_all_density(example_31P, nucleus = "31P",
                  show_regions = TRUE,
                  label_peaks = 10)
 ```
-![Accumulated 31P NMR pseudo-spectrum with 10 labels](man/figures/plot_all_desnity_31P_example_label.png)
+![Accumulated 31P NMR pseudo-spectrum with 10 labels](man/figures/plot_all_density_31P_example_label.png)
 
 If certain peaks have been recognised as not important they can be excluded
 from the density plot. 
@@ -166,26 +172,33 @@ plot_all_density(example_31P, nucleus = "31P",
                  show_regions   = TRUE,
                  exclude_ranges = list(c(10, 25)))
 ```
-![Accumulated 31P NMR pseudo-spectrum with excluded range](man/figures/plot_all_desnity_31P_example_excl_ranges.png)
+![Accumulated 31P NMR pseudo-spectrum with excluded range](man/figures/plot_all_density_31P_example_excl_ranges.png)
 
-## Statistical summary
+### Statistical summary
 
-`summarise_density()` returns a table of peak clusters with frequency flags —
-how often each peak appears across all spectra, which researchers observed it,
-and when it was first and last seen.
+`summarise_density()` returns a table of peak clusters with frequency flags -
+how often each peak appears across all spectra. Of course, single artifacts would 
+flag high, that's why one can set a cut-off value (hwo many % of spectra do need to show 
+this peak). 
 
 ```r
-data(example_31P)
-
 tbl <- summarise_density(example_31P, nucleus = "31P", full = TRUE)
 plot_summarise_density(tbl, nucleus = "31P")
 ```
+
+The output summarizes important parameters:
+```
+3 peak cluster(s) removed by min_freq = 0.1 (appearing in <10% of spectra). Use min_freq = 0 to see all.
+``` 
+
 ![Peak cluster frequency plot](man/figures/plot_summarise_density_31P.png)
 
-Rare peaks float to the top (rarity score = 1/frequency). Point shape and colour
-both encode the flag so the plot is readable in black and white.
+Rare peaks float to the top (rarity score = 1/frequency) - this can be fliped to just frequecy with 
+`reciprocal = FALSE`. Point shape and colour both encode the flag so the plot is readable in black and white. 
+With the `interactive = TRUE` you can explore the data by hand. Mind also that the frequency
+is displayed on a log scale.
 
-## Finding similar peaks
+### Finding similar peaks
 
 Once a suspicious peak is identified, `find_similar_peaks()` searches the
 entire dataset for matching peaks across all researchers and files —
@@ -196,16 +209,24 @@ data(example_31P)
 
 find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1)
 ```
+Gives an output:
+```
+Searching for 31P peaks within +/- 0.5 ppm of 42.1 ppm
 
-This reveals that researcher CD first observed the peak in February 2021
-and researcher EF encountered the same peak in January 2023. For <sup>31</sup>P,
-42 ppm is characteristic of OPPh<sub>3</sub> — a common contaminant in
-phosphine chemistry.
+Found 4 peak(s) across 2 researcher(s) in 4 spectrum/spectra:
+ researcher  filename shift delta solvent width   height
+         CD CD001.jdx  42.1   0.0     THF  0.20  8370858
+         EF EF001.jdx  42.0   0.1  CD2Cl2  0.22 11893826
+         CD CD002.jdx  42.3   0.2  CD2Cl2  0.21 13871144
+         EF EF004.jdx  42.4   0.3   CDCl3  0.19  9277885
+``` 
+The user can vary the tolerance value.
 
 ## Bulk reporting
 
-`plot_nmr_bulk()` generates one map and one density plot per nucleus and saves
-them to a folder — useful as a weekly lab report:
+To make it as user-friendly as possible there is an `plot_nmr_bulk()` option.
+This sweeps through a high-level folder and generates one map and one density plot 
+per nucleus and saves them to a designated folder.
 
 ```r
 nmr_data <- read_nmr_folder("path/to/NMR/", cache = "nmr_cache.rda")

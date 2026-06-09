@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   width="100%"
-   viewBox="0 0 680 580"
+   width="560"
+   viewBox="0 0 560 622.47406"
    role="img"
-   style=""
    version="1.1"
    id="svg19"
    sodipodi:docname="workflow.svg"
    inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   height="622.47406"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -22,8 +22,8 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#505050"
      inkscape:zoom="0.85476731"
-     inkscape:cx="338.68866"
-     inkscape:cy="197.71463"
+     inkscape:cx="279.0233"
+     inkscape:cy="253.87026"
      inkscape:window-width="1536"
      inkscape:window-height="795"
      inkscape:window-x="0"
@@ -31,10 +31,8 @@
      inkscape:window-maximized="1"
      inkscape:current-layer="svg19" />
   <title
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
      id="title1">nmrSweeper workflow</title>
   <desc
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
      id="desc1">Flowchart from raw NMR spectrum through preprocessing to nmrSweeper analysis functions</desc>
   <defs
      id="defs1">
@@ -47,7 +45,7 @@
        markerHeight="6"
        orient="auto-start-reverse">
       <path
-         d="M2 1L8 5L2 9"
+         d="M 2,1 8,5 2,9"
          fill="none"
          stroke="context-stroke"
          stroke-width="1.5"
@@ -77,7 +75,7 @@
   <g
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
      id="g1"
-     transform="translate(219.21573,-76.474067)">
+     transform="translate(159.21573,-20)">
     <rect
        x="30"
        y="20"
@@ -92,21 +90,21 @@
        y="42"
        text-anchor="middle"
        dominant-baseline="central"
-       style="color:#fbfbfe;font-weight:normal;font-size:13.33333333px;font-family:'CMU Sans Serif';dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text1">Raw NMR spectrum</text>
   </g>
   <line
-     x1="334.21573"
-     y1="-12.474066"
-     x2="334.21573"
-     y2="11.525933"
+     x1="274.21573"
+     y1="44"
+     x2="274.21573"
+     y2="68"
      marker-end="url(#arrow)"
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line1" />
   <g
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
      id="g3"
-     transform="translate(219.21573,-76.474067)">
+     transform="translate(159.21573,-20)">
     <rect
        x="30"
        y="88"
@@ -121,28 +119,28 @@
        y="107"
        text-anchor="middle"
        dominant-baseline="central"
-       style="color:#fbfbfe;font-weight:normal;font-size:13.33333333px;font-family:'CMU Sans Serif';dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text2">Load in MestReNova</text>
     <text
        x="115"
        y="126"
        text-anchor="middle"
        dominant-baseline="central"
-       style="color:#fbfbfe;font-weight:normal;font-size:13.33333333px;font-family:'CMU Sans Serif';dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text3">pick peaks as usual</text>
   </g>
   <line
-     x1="334.21573"
-     y1="67.525932"
-     x2="334.21573"
-     y2="91.525932"
+     x1="274.21573"
+     y1="124"
+     x2="274.21573"
+     y2="148"
      marker-end="url(#arrow)"
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line3" />
   <g
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
      id="g5"
-     transform="translate(219.21573,-76.474067)">
+     transform="translate(159.21573,-20)">
     <rect
        x="30"
        y="168"
@@ -157,36 +155,36 @@
        y="187"
        text-anchor="middle"
        dominant-baseline="central"
-       style="color:#fbfbfe;font-weight:normal;font-size:13.33333333px;font-family:'CMU Sans Serif';dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text4">Export JCAMP-DX</text>
     <text
        x="115"
        y="206"
        text-anchor="middle"
        dominant-baseline="central"
-       style="color:#fbfbfe;font-weight:normal;font-size:13.33333333px;font-family:'CMU Sans Serif';dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text5">.jdx or .jcamp</text>
   </g>
   <line
-     x1="334.21573"
-     y1="147.52592"
-     x2="334.21573"
-     y2="171.52592"
+     x1="274.21573"
+     y1="203.99998"
+     x2="274.21573"
+     y2="227.99998"
      marker-end="url(#arrow)"
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line5" />
   <line
-     x1="334.13306"
-     y1="227.2226"
-     x2="334.13306"
-     y2="251.2226"
+     x1="274.13306"
+     y1="283.69666"
+     x2="274.13306"
+     y2="307.69666"
      marker-end="url(#arrow-6)"
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#arrow-6)"
      id="line5-3" />
   <g
      style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
      id="g7"
-     transform="translate(219.21573,-76.474067)">
+     transform="translate(159.21573,-20)">
     <rect
        x="30"
        y="248"
@@ -201,14 +199,15 @@
        y="275.27249"
        text-anchor="middle"
        dominant-baseline="central"
-       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text6">Save to lab folder</text>
   </g>
   <!-- Arrow right to read_nmr_folder -->
   <!-- read_nmr_folder -->
   <g
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
-     id="g9">
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="g9"
+     transform="translate(-60,56.474067)">
     <rect
        x="244"
        y="252"
@@ -216,35 +215,36 @@
        height="56"
        rx="8"
        stroke-width="0.5"
-       style="fill:#333333;stroke:none;color:rgb(251, 251, 254);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+       style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#333333;stroke:none;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter"
        id="rect7" />
     <text
        x="334"
        y="271"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text8">read_nmr_folder()</text>
     <text
        x="334"
        y="290"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text9">parses all JDX files</text>
   </g>
   <line
-     x1="334"
-     y1="308"
-     x2="334"
-     y2="332"
+     x1="274"
+     y1="364.47406"
+     x2="274"
+     y2="388.47406"
      marker-end="url(#arrow)"
-     style="fill:none;stroke:rgb(156, 154, 146);color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line9" />
   <!-- nmr_data -->
   <g
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
-     id="g10">
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="g10"
+     transform="translate(-60,56.474067)">
     <rect
        x="244"
        y="332"
@@ -252,45 +252,46 @@
        height="44"
        rx="8"
        stroke-width="1.5"
-       style="fill:#333333;stroke:none;color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+       style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#333333;stroke:none;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
        id="rect9" />
     <text
        x="334"
        y="354"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text10">nmr_data</text>
   </g>
   <!-- Three arrows down to output functions -->
   <line
-     x1="280"
-     y1="376"
-     x2="140"
-     y2="420"
+     x1="220"
+     y1="432.47406"
+     x2="80"
+     y2="476.47406"
      marker-end="url(#arrow)"
-     style="fill:none;stroke:rgb(156, 154, 146);color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line10" />
   <line
-     x1="334"
-     y1="376"
-     x2="334"
-     y2="420"
+     x1="274"
+     y1="432.47406"
+     x2="274"
+     y2="476.47406"
      marker-end="url(#arrow)"
-     style="fill:none;stroke:rgb(156, 154, 146);color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line11" />
   <line
-     x1="388"
-     y1="376"
-     x2="530"
-     y2="420"
+     x1="328"
+     y1="432.47406"
+     x2="470"
+     y2="476.47406"
      marker-end="url(#arrow)"
-     style="fill:none;stroke:rgb(156, 154, 146);color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line12" />
   <!-- plot_nmr -->
   <g
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
-     id="g13">
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="g13"
+     transform="translate(-60,56.474067)">
     <rect
        x="60"
        y="420"
@@ -298,29 +299,32 @@
        height="56"
        rx="8"
        stroke-width="0.5"
-       style="fill:#333333;stroke:none;color:rgb(251, 251, 254);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+       style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#333333;stroke:none;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter"
        id="rect12" />
     <text
        x="140"
        y="439"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:#fbfbfe;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.3333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, Normal ';font-style:normal;font-stretch:normal;font-variant:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, Normal ';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text12"><tspan
          sodipodi:role="line"
-         id="tspan19">plot_nmr_map()</tspan></text>
+         id="tspan19"
+         x="140"
+         y="439">plot_nmr_map()</tspan></text>
     <text
        x="140"
        y="458"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text13">interactive overview</text>
   </g>
   <!-- plot_all_density -->
   <g
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
-     id="g15">
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="g15"
+     transform="translate(-60,56.474067)">
     <rect
        x="254"
        y="420"
@@ -328,27 +332,28 @@
        height="56"
        rx="8"
        stroke-width="0.5"
-       style="fill:#333333;stroke:none;color:rgb(251, 251, 254);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+       style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#333333;stroke:none;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter"
        id="rect13" />
     <text
        x="334"
        y="439"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text14">plot_all_density()</text>
     <text
        x="334"
        y="458"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text15">accumulated spectrum</text>
   </g>
   <!-- summarise_density -->
   <g
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
-     id="g17">
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="g17"
+     transform="translate(-60,56.474067)">
     <rect
        x="450"
        y="420"
@@ -356,44 +361,45 @@
        height="56"
        rx="8"
        stroke-width="0.5"
-       style="fill:#333333;stroke:none;color:rgb(251, 251, 254);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+       style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#333333;stroke:none;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter"
        id="rect15" />
     <text
        x="535"
        y="439"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text16">summarise_density()</text>
     <text
        x="535"
        y="458"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text17">outlier flagging</text>
   </g>
   <!-- Arrows from plot_all_density and summarise_density to find_similar_peaks -->
   <line
-     x1="334"
-     y1="476"
-     x2="334"
-     y2="510"
+     x1="274"
+     y1="532.47406"
+     x2="274"
+     y2="566.47406"
      marker-end="url(#arrow)"
-     style="fill:none;stroke:rgb(156, 154, 146);color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line17" />
   <line
-     x1="490"
-     y1="476"
-     x2="400"
-     y2="510"
+     x1="430"
+     y1="532.47406"
+     x2="340"
+     y2="566.47406"
      marker-end="url(#arrow)"
-     style="fill:none;stroke:rgb(156, 154, 146);color:rgb(251, 251, 254);stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:none;stroke:#9c9a92;stroke-width:1.5px;stroke-linecap:butt;stroke-linejoin:miter"
      id="line18" />
   <!-- find_similar_peaks -->
   <g
-     style="fill:rgb(0, 0, 0);stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
-     id="g19">
+     style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#000000;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
+     id="g19"
+     transform="translate(-60,56.474067)">
     <rect
        x="244"
        y="510"
@@ -401,21 +407,21 @@
        height="56"
        rx="8"
        stroke-width="0.5"
-       style="fill:#333333;stroke:none;color:rgb(251, 251, 254);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'Anthropic Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"
+       style="color:#fbfbfe;font-weight:400;font-size:16px;font-family:'Anthropic Sans', '-apple-system', BlinkMacSystemFont, 'Segoe UI', sans-serif;dominant-baseline:auto;text-anchor:start;opacity:1;fill:#333333;stroke:none;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter"
        id="rect18" />
     <text
        x="344"
        y="529"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text18">find_similar_peaks()</text>
     <text
        x="344"
        y="548"
        text-anchor="middle"
        dominant-baseline="central"
-       style="fill:#ffffff;stroke:none;color:rgb(251, 251, 254);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:'CMU Sans Serif';font-size:13.33333333px;font-weight:normal;text-anchor:middle;dominant-baseline:central;-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-style:normal;font-stretch:normal;font-variant:normal;font-variation-settings:'wght' 500;font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill-opacity:1"
+       style="color:#fbfbfe;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:13.3333px;font-family:'CMU Sans Serif';-inkscape-font-specification:'CMU Sans Serif, @wght=500';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;font-variation-settings:'wght' 500;dominant-baseline:central;text-anchor:middle;opacity:1;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter"
        id="text19">who else had this peak?</text>
   </g>
 </svg>
