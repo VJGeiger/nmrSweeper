@@ -14,19 +14,36 @@ This enables interactive NMR maps for specified nuclei that allow identification
 
 ## Needle in a hay stack - A problem that is always ignored!
 
-In a busy synthetic chemistry lab, confidence in unknown peaks especially in heteroNMR spectra (<sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P) 
-can often be low. This can be boosted by aggregating the accumulated spectra by a lab/group. 
+In a busy synthetic chemistry lab, confidence in analysis unknown peaks especially in heteroNMR spectra (<sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P) 
+can often be low. This can be boosted by aggregating the spectra by a lab/group. 
 In other words, while one peak might not seem logical from one reaction alone an 
-independent reaction might facilitate hypothesis building without unnecessary labor.
+independent reactions leading to a similar peak might facilitate hypothesis building without extra lab labor.
 
 nmrSweeper aggregates all picked peaks lab-wide so that a peak appearing across multiple researchers' samples stands out immediately.
 With aggregated data, outliers can be detected and matched even if a researcher has already left the group.
+
+---
+
+## Contents
+
+- [Why jdx?](#why-jdx?)
+- [Workflow](#workflow-of-nmrsweeper)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Example](#example)
+  - [Accumulated results](#accumulated-results)
+  - [Statistical summary](#statistical-summary)
+  - [Finding similar peaks](#finding-similar-peaks)
+- [Limitations](#current-limitations)
+- [Citation](#citation)
+
+---
 
 ## Why JDX?
 
 While future versions might support raw spectra processing, it is important not only for research data management that non-proprietary 
 file types are used. For NMR, this is `.jcamp` or `.jdx`. This does not work with the proprietary files directly from NMR machines,
-but usually batch conversion to jdx is possible!
+but usually batch conversion to jdx is possible.
 
 ---
 
@@ -49,11 +66,11 @@ Organise your JDX files best with one subfolder per researcher:
 
 ```
 NMR/
-├── Alice/
-│   ├── AL001.1.fid.jdx
-│   └── AL002.1.fid.jdx
-├── Bob/
-│   └── BO001.1.fid.jdx
+├── AB/
+│   ├── AB001.1.fid.jdx
+│   └── AB002.1.fid.jdx
+├── CD/
+│   └── CD001.1.fid.jdx
 ```
 
 Then:
@@ -73,7 +90,7 @@ plot_nmr_map(nmr_data, nucleus = "31P")
 ```
 Hover over any point to see file name, researcher, chemical shift, and solvent.
 
-## Try it with example data
+## Example
 
 ```r
 library(nmrSweeper)
@@ -94,7 +111,7 @@ data(example_31P)
 plot_nmr_map(example_31P, nucleus = "31P")
 
 ```
-![Interactive 31P NMR peak overview plot](man/figures/basic31P.png)
+![Interactive 31P NMR peak overview](man/figures/basic31P.png)
 
 ## Accumulated results
 To gain a high-level overview you can use `plot_all_density()`

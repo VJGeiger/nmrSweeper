@@ -45,6 +45,9 @@ vignettes/*.pdf
 # devtools
 /doc/
 
+# pkdown
+/docs/
+
 # translation temp files
 po/*~
 
