@@ -1,103 +1,147 @@
 # plot_summarise_density.R
 
-utils::globalVariables(c("centre", "freq", "flag", "freq_label"))
-
-#' Plot a frequency bar chart of peak clusters
+#' Plot a scatter chart of peak clusters by chemical shift and frequency
 #'
-#' Takes the output of \code{\link{summarise_density}} and draws a horizontal
-#' bar chart sorted by frequency. Bars are coloured by flag (common, rare,
-#' unique) so recurring and unusual peaks are immediately visible.
+#' Takes the output of \code{\link{summarise_density}} and draws a scatter
+#' plot with chemical shift on the x axis (NMR convention: high ppm left)
+#' and either frequency or rarity score on the y axis. Points are coloured
+#' by flag (common, rare, unique).
+#'
+#' By default uses a reciprocal y axis (1 / frequency) so rare peaks float
+#' to the top where the eye goes first. A log scale is applied to prevent
+#' very rare peaks from dominating. One-time artefacts are filtered out by
+#' \code{min_freq}.
 #'
 #' @param summary_df  A data frame returned by \code{\link{summarise_density}}
 #'                    with \code{full = TRUE}.
 #' @param nucleus     Character string used in the plot title,
 #'                    e.g. \code{"31P"}.
+#' @param min_freq    Minimum frequency threshold. Peaks appearing in fewer
+#'                    than this fraction of spectra are excluded before
+#'                    plotting. Default 0.1 (at least 10 percent of spectra).
+#' @param reciprocal  Logical. If TRUE (default), plots 1 / frequency on the
+#'                    y axis so rare peaks appear at the top. If FALSE, plots
+#'                    frequency directly.
+#' @param log_scale   Logical. If TRUE (default), applies a log10 scale to
+#'                    the y axis to spread out peaks evenly. Only relevant
+#'                    when \code{reciprocal = TRUE}.
 #' @param interactive Logical. If TRUE returns a plotly interactive plot.
 #'                    If FALSE (default) returns a ggplot object.
 #' @return A ggplot or plotly object.
-#' @importFrom ggplot2 ggplot aes geom_col geom_text scale_x_continuous
-#' @importFrom ggplot2 scale_fill_manual labs theme_minimal theme
-#' @importFrom ggplot2 element_blank element_text coord_cartesian
+#' @importFrom ggplot2 ggplot aes geom_point scale_x_reverse scale_y_log10
+#' @importFrom ggplot2 scale_y_continuous scale_colour_manual scale_shape_manual
+#' @importFrom ggplot2 labs theme_minimal theme element_blank element_text
+#' @importFrom plotly ggplotly
 #' @export
 #'
 #' @examples
 #' data(example_31P)
 #' tbl <- summarise_density(example_31P, nucleus = "31P", full = TRUE)
 #' plot_summarise_density(tbl, nucleus = "31P")
+#' plot_summarise_density(tbl, nucleus = "31P", reciprocal = FALSE)
 plot_summarise_density <- function(summary_df,
                                    nucleus     = "",
+                                   min_freq    = 0.1,
+                                   reciprocal  = TRUE,
+                                   log_scale   = TRUE,
                                    interactive = FALSE) {
 
   # -- input validation -------------------------------------------------------
   if (!is.data.frame(summary_df))
     stop("`summary_df` must be a data frame from summarise_density().")
-  required_cols <- c("centre", "freq", "flag")
+  required_cols <- c("centre", "freq", "flag", "n_spectra", "researchers")
   missing_cols  <- setdiff(required_cols, names(summary_df))
   if (length(missing_cols) > 0)
     stop(paste("Missing columns:", paste(missing_cols, collapse = ", "),
                "\n-- run summarise_density() with full = TRUE first."))
+  if (!is.numeric(min_freq) || min_freq < 0 || min_freq > 1)
+    stop("`min_freq` must be a number between 0 and 1.")
 
-  # -- prepare ----------------------------------------------------------------
-  df <- summary_df
-  df$centre     <- round(df$centre, 2)
-  df$freq_label <- sprintf("%.0f%%", df$freq * 100)
+  # -- filter -----------------------------------------------------------------
+  n_before   <- nrow(summary_df)
+  df         <- summary_df[summary_df$freq >= min_freq, ]
+  n_filtered <- n_before - nrow(df)
 
-  # sort by frequency ascending so highest bar is at top
-  df$label <- paste0(df$centre, " ppm")
-  df$label <- factor(df$label, levels = df$label[order(df$freq)])
+  if (nrow(df) == 0)
+    stop(paste0("No peaks remain after filtering at min_freq = ", min_freq,
+                ". Try lowering min_freq."))
 
+  if (n_filtered > 0)
+    message(n_filtered, " peak cluster(s) removed by min_freq = ", min_freq,
+            " (appearing in <", round(min_freq * 100), "% of spectra). ",
+            "Use min_freq = 0 to see all.")
+
+  # -- compute y axis value ---------------------------------------------------
+  if (reciprocal) {
+    df$y_val   <- 1 / df$freq
+    y_lab      <- "Rarity score (1 / frequency)"
+  } else {
+    df$y_val   <- df$freq
+    y_lab      <- "Frequency across spectra"
+  }
+
+  df$freq_pct <- sprintf("%.0f%%", df$freq * 100)
+
+  # -- colours ----------------------------------------------------------------
   colours <- c(
     "common" = "#2d6a4f",
-    "rare"   = "#e0c354",
+    "rare"   = "#e0a020",
     "unique" = "#c0392b"
   )
 
   # -- plot -------------------------------------------------------------------
   g <- ggplot2::ggplot(df,
     ggplot2::aes(
-      x    = freq,
-      y    = label,
-      fill = flag,
-      text = paste0(centre, " ppm",
-                    "\nFrequency: ", freq_label,
-                    "\nSpectra: ", n_spectra,
-                    "\nResearchers: ", researchers)
+      x     = centre,
+      y     = y_val,
+      colour = flag,
+      shape  = flag,
+      text  = paste0(round(centre, 2), " ppm",
+                     "\nFrequency: ", freq_pct,
+                     "\nSpectra: ", n_spectra,
+                     "\nResearchers: ", researchers)
     )
   ) +
-    ggplot2::geom_col(width = 0.65, alpha = 0.85) +
-    ggplot2::geom_text(
-      ggplot2::aes(label = freq_label),
-      hjust  = -0.15,
-      size   = 3,
-      colour = "grey30"
-    ) +
-    ggplot2::scale_x_continuous(
-      labels = function(x) paste0(round(x * 100), "%"),
-      limits = c(0, 1.12),
-      expand = c(0, 0)
-    ) +
-    ggplot2::scale_fill_manual(
+    ggplot2::geom_point(size = 3, alpha = 0.85) +
+    ggplot2::scale_x_reverse() +
+    ggplot2::scale_colour_manual(
       values = colours,
-      labels = c("common" = "common",
-                 "rare"   = "rare",
-                 "unique" = "unique"),
-      name   = "frequency"
+      name   = NULL
+    ) +
+    ggplot2::scale_shape_manual(
+      values = c("common" = 16,   # filled circle
+                 "rare"   = 17,   # filled triangle
+                 "unique" = 15),  # filled square
+      name   = NULL
     ) +
     ggplot2::labs(
-      x     = "Frequency across spectra",
-      y     = NULL,
-      title = if (nzchar(nucleus))
-                paste0(nucleus, " NMR - peak cluster frequency")
+      x     = if (nzchar(nucleus))
+                paste0(nucleus, " Chemical Shift [ppm]")
               else
-                "Peak cluster frequency"
+                "Chemical Shift [ppm]",
+      y     = y_lab,
+      title = if (nzchar(nucleus))
+                paste0(nucleus, " NMR - peak cluster overview")
+              else
+                "Peak cluster overview",
+      caption = paste0("min_freq = ", min_freq,
+                       if (reciprocal) "  |  y = 1/frequency" else "")
     ) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(
-      panel.grid.major.y = ggplot2::element_blank(),
       panel.grid.minor   = ggplot2::element_blank(),
-      legend.position    = "bottom",
-      axis.text.y        = ggplot2::element_text(size = 10)
+      legend.position    = "bottom"
     )
+
+  # -- y scale ----------------------------------------------------------------
+  if (reciprocal && log_scale) {
+    g <- g + ggplot2::scale_y_log10()
+  } else if (!reciprocal) {
+    g <- g + ggplot2::scale_y_continuous(
+      labels = function(x) paste0(round(x * 100), "%"),
+      limits = c(0, 1.05)
+    )
+  }
 
   if (interactive) {
     return(plotly::ggplotly(g, tooltip = "text"))

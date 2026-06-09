@@ -19,6 +19,7 @@ utils::globalVariables(c(
   "freq_label",
   "n_spectra",
   "researchers",
+  "y_val",
   # nmr_regions dataset
   "nmr_regions"
 ))

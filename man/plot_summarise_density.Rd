@@ -2,9 +2,16 @@
 % Please edit documentation in R/plot_summarise_density.R
 \name{plot_summarise_density}
 \alias{plot_summarise_density}
-\title{Plot a frequency bar chart of peak clusters}
+\title{Plot a scatter chart of peak clusters by chemical shift and frequency}
 \usage{
-plot_summarise_density(summary_df, nucleus = "", interactive = FALSE)
+plot_summarise_density(
+  summary_df,
+  nucleus = "",
+  min_freq = 0.1,
+  reciprocal = TRUE,
+  log_scale = TRUE,
+  interactive = FALSE
+)
 }
 \arguments{
 \item{summary_df}{A data frame returned by \code{\link{summarise_density}}
@@ -13,6 +20,18 @@ with \code{full = TRUE}.}
 \item{nucleus}{Character string used in the plot title,
 e.g. \code{"31P"}.}
 
+\item{min_freq}{Minimum frequency threshold. Peaks appearing in fewer
+than this fraction of spectra are excluded before
+plotting. Default 0.1 (at least 10 percent of spectra).}
+
+\item{reciprocal}{Logical. If TRUE (default), plots 1 / frequency on the
+y axis so rare peaks appear at the top. If FALSE, plots
+frequency directly.}
+
+\item{log_scale}{Logical. If TRUE (default), applies a log10 scale to
+the y axis to spread out peaks evenly. Only relevant
+when \code{reciprocal = TRUE}.}
+
 \item{interactive}{Logical. If TRUE returns a plotly interactive plot.
 If FALSE (default) returns a ggplot object.}
 }
@@ -20,12 +39,20 @@ If FALSE (default) returns a ggplot object.}
 A ggplot or plotly object.
 }
 \description{
-Takes the output of \code{\link{summarise_density}} and draws a horizontal
-bar chart sorted by frequency. Bars are coloured by flag (common, rare,
-unique) so recurring and unusual peaks are immediately visible.
+Takes the output of \code{\link{summarise_density}} and draws a scatter
+plot with chemical shift on the x axis (NMR convention: high ppm left)
+and either frequency or rarity score on the y axis. Points are coloured
+by flag (common, rare, unique).
+}
+\details{
+By default uses a reciprocal y axis (1 / frequency) so rare peaks float
+to the top where the eye goes first. A log scale is applied to prevent
+very rare peaks from dominating. One-time artefacts are filtered out by
+\code{min_freq}.
 }
 \examples{
 data(example_31P)
 tbl <- summarise_density(example_31P, nucleus = "31P", full = TRUE)
 plot_summarise_density(tbl, nucleus = "31P")
+plot_summarise_density(tbl, nucleus = "31P", reciprocal = FALSE)
 }
