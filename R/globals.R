@@ -6,11 +6,19 @@ utils::globalVariables(c(
   # plot_all_density
   "ppm",
   "intensity",
-  # plot_nmr
+  "linewidth_val",
+  # plot_nmr_map
   "shift",
   "filename",
   "researcher",
   "solvent",
+  # plot_summarise_density
+  "centre",
+  "freq",
+  "flag",
+  "freq_label",
+  "n_spectra",
+  "researchers",
   # nmr_regions dataset
   "nmr_regions"
 ))

@@ -1,8 +1,6 @@
 # plot_nmr_map.R
 # Interactive stacked NMR plot from parsed peak data
 
-utils::globalVariables(c("shift", "filename", "researcher", "solvent"))
-
 #' Plot stacked interactive NMR peaks coloured by researcher
 #'
 #' @param nmr_data A data frame from \code{\link{read_nmr_folder}}

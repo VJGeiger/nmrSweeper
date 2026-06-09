@@ -1,7 +1,5 @@
 # plot_all_density.R
 
-utils::globalVariables(c("ppm", "intensity", "linewidth_val"))
-
 #' Plot an accumulated pseudo-spectrum across all spectra
 #'
 #' Peaks are binned using hierarchical clustering on a pairwise distance
@@ -54,7 +52,7 @@ utils::globalVariables(c("ppm", "intensity", "linewidth_val"))
 #' @importFrom ggplot2 ggplot aes geom_line geom_rug geom_text
 #' @importFrom ggplot2 geom_vline geom_hline scale_x_reverse scale_y_continuous
 #' @importFrom ggplot2 scale_linewidth_identity labs theme_minimal theme element_blank
-#' @importFrom stats dist hclust cutree median sd dnorm
+#' @importFrom stats dnorm
 #' @export
 plot_all_density <- function(nmr_data,
                              nucleus,
@@ -106,38 +104,9 @@ plot_all_density <- function(nmr_data,
       stop("`exclude_ranges` entries must each be a two-element numeric vector.")
   }
   
-  # -- subset -----------------------------------------------------------------
-  sub <- nmr_data[nmr_data$nucleus == nucleus, ]
-  
-  if (nrow(sub) == 0)
-    stop(paste("No data found for nucleus:", nucleus,
-               "\nAvailable nuclei:",
-               paste(unique(nmr_data$nucleus), collapse = ", ")))
-  
-  if (any(is.na(sub$shift)))
-    warning("NA values in shift column will be ignored.")
-  sub <- sub[!is.na(sub$shift), ]
-  
-  if (!all(is.numeric(sub$shift)))
-    stop("shift column must be numeric.")
-  if (any(!is.finite(sub$shift)))
-    stop("shift column contains Inf or NaN values.")
-  
-  # -- exclude ranges ---------------------------------------------------------
-  if (!is.null(exclude_ranges)) {
-    keep <- rep(TRUE, nrow(sub))
-    for (r in exclude_ranges) {
-      lo   <- min(r)
-      hi   <- max(r)
-      keep <- keep & !(sub$shift >= lo & sub$shift <= hi)
-    }
-    n_excluded <- sum(!keep)
-    if (n_excluded > 0)
-      message("Excluded ", n_excluded, " peak(s) in specified ranges.")
-    sub <- sub[keep, ]
-    if (nrow(sub) == 0)
-      stop("No peaks remain after applying exclude_ranges.")
-  }
+  # -- subset and exclude -----------------------------------------------------
+  sub <- .subset_nucleus(nmr_data, nucleus)
+  sub <- .exclude_ranges(sub, exclude_ranges)
   
   # -- axis limits ------------------------------------------------------------
   if (is.null(ppm_min)) ppm_min <- max(sub$shift) + 5
@@ -157,29 +126,14 @@ plot_all_density <- function(nmr_data,
   
   grid <- seq(plot_lo, plot_hi, length.out = n_grid)
   
-  # -- hierarchical clustering binning ----------------------------------------
-  if (nrow(sub) > 1) {
-    d      <- stats::dist(sub$shift)
-    hc     <- stats::hclust(d, method = "complete")
-    labels <- stats::cutree(hc, h = bin_width)
-  } else {
-    labels <- 1L
-  }
-  
-  bin_centres <- as.vector(tapply(sub$shift, labels, mean))
-  bin_counts  <- as.vector(tabulate(labels))
-  
+  # -- binning and bandwidth --------------------------------------------------
+  bin_result  <- .bin_peaks(sub, bin_width)
+  bin_centres <- bin_result$centres
+  bin_counts  <- bin_result$counts
+  sigma       <- .select_sigma(sub, bw)
+
   message("Peaks before binning: ", nrow(sub))
-  message("Bins after merging:   ", length(bin_centres))
-  
-  # -- bandwidth --------------------------------------------------------------
-  has_width <- "width" %in% names(sub) && any(!is.na(sub$width))
-  silverman <- max(0.9 * stats::sd(sub$shift) * nrow(sub)^(-1/5), 1e-4)
-  
-  sigma <- if (!is.null(bw)) bw
-  else if (has_width) stats::median(sub$width, na.rm = TRUE)
-  else silverman
-  
+  message("Clusters after merging: ", length(bin_centres))
   message("Sigma: ", round(sigma, 4), " ppm")
   
   # -- vectorised accumulation ------------------------------------------------
@@ -230,7 +184,7 @@ plot_all_density <- function(nmr_data,
       title    = paste0(nucleus, " NMR - accumulated spectrum  (n = ",
                         nrow(sub), " peaks, ",
                         length(unique(sub$filename)), " spectra, ",
-                        length(bin_centres), " bins)"),
+                        length(bin_centres), " clusters)"),
       subtitle = sub_txt
     ) +
     ggplot2::theme_minimal(base_size = 12) +
