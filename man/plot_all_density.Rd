@@ -22,7 +22,8 @@ plot_all_density(
   colour = "#4e79a7",
   vline = NULL,
   baseline = TRUE,
-  exclude_ranges = NULL
+  exclude_ranges = NULL,
+  interactive = FALSE
 )
 }
 \arguments{
@@ -83,9 +84,13 @@ y = 0 to anchor the spectrum visually.}
 ranges to exclude before accumulation, e.g.
 \code{list(c(1.5, 2.5), c(7.2, 7.4))} to remove
 solvent peaks. \code{NULL} excludes nothing.}
+
+\item{interactive}{Logical. If TRUE returns a plotly interactive plot
+with hover tooltips showing ppm and intensity.
+Default FALSE.}
 }
 \value{
-A ggplot object.
+A ggplot or plotly object.
 }
 \description{
 Peaks are binned using hierarchical clustering on a pairwise distance

@@ -87,7 +87,7 @@ plot_nmr_bulk <- function(nmr_data,
     map_file <- file.path(output_dir,
                           paste0(nuc, "_map.", format))
     tryCatch({
-      p_map <- plot_nmr_map(nmr_data, nucleus = nuc)
+      p_map <- plot_nmr_map(nmr_data, nucleus = nuc, interactive = FALSE)
       # ggplotly objects need htmlwidgets to save
       if (inherits(p_map, "plotly")) {
         if (requireNamespace("htmlwidgets", quietly = TRUE)) {

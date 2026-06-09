@@ -11,8 +11,10 @@ read_mestreanova_jdx(filepath)
 }
 \value{
 A data frame with columns: shift, height, width, nucleus, solvent,
-filename, researcher. Returns NULL if no peak table is found or
-the file cannot be parsed.
+date, filename, researcher. Returns NULL if no peak table is found
+or the file cannot be parsed. The \code{date} column is of class
+\code{Date}, parsed from the \code{##LONGDATE=} field if present,
+otherwise \code{NA}.
 }
 \description{
 Read a single MestReNova JDX file and extract picked peaks

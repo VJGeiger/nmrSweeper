@@ -7,8 +7,10 @@
 #'
 #' @param filepath Path to a .jdx or .jcamp file exported by MestReNova
 #' @return A data frame with columns: shift, height, width, nucleus, solvent,
-#'         filename, researcher. Returns NULL if no peak table is found or
-#'         the file cannot be parsed.
+#'         date, filename, researcher. Returns NULL if no peak table is found
+#'         or the file cannot be parsed. The \code{date} column is of class
+#'         \code{Date}, parsed from the \code{##LONGDATE=} field if present,
+#'         otherwise \code{NA}.
 #' @export
 read_mestreanova_jdx <- function(filepath) {
 
@@ -71,6 +73,20 @@ read_mestreanova_jdx <- function(filepath) {
     NA_character_
   }
 
+  # -- extract date from LONGDATE ----------------------------------------------
+  # Format: 2024/06/12 10:52:49.000 -- take date part only
+  longdate_line <- grep("^##LONGDATE=", lines, value = TRUE)
+  date_val <- if (length(longdate_line) > 0) {
+    raw      <- trimws(gsub("^##LONGDATE=\\s*", "", longdate_line[1]))
+    date_str <- sub(" .*$", "", raw)
+    tryCatch(
+      as.Date(date_str, format = "%Y/%m/%d"),
+      error = function(e) as.Date(NA)
+    )
+  } else {
+    as.Date(NA)
+  }
+
   # -- extract peak table data -------------------------------------------------
   peak_start <- grep("^##PEAK TABLE=", block_lines)
   peak_end   <- grep("^##\\$MNOVA/PEAK_DATA_TABLE=", block_lines)
@@ -127,6 +143,7 @@ read_mestreanova_jdx <- function(filepath) {
 
   df$nucleus    <- nucleus
   df$solvent    <- solvent
+  df$date       <- date_val
   df$filename   <- basename(filepath)
   df$researcher <- basename(dirname(filepath))
 
@@ -144,6 +161,9 @@ read_mestreanova_jdx <- function(filepath) {
 #' calls with the same cache path, only new files (not present in the cache)
 #' are parsed and appended -- making repeated analysis much faster on large
 #' folder structures.
+#'
+#' Note: if two files in different subfolders share the same filename,
+#' the cache tracks them by their full path so they are distinguished correctly.
 #'
 #' @param folder Path to the root folder to search.
 #' @param cache  Optional path to an \code{.rda} file for caching parsed
@@ -173,21 +193,26 @@ read_nmr_folder <- function(folder, cache = NULL) {
     ignore.case = TRUE
   )
 
+  # normalise paths for reliable comparison
+  all_files <- normalizePath(all_files, mustWork = FALSE)
+
   if (length(all_files) == 0) {
     warning("No .jdx, .jcamp, or .dx files found in folder.")
     return(data.frame())
   }
 
   # -- load cache if it exists ------------------------------------------------
-  cached_data   <- NULL
-  cached_files  <- character(0)
+  cached_data  <- NULL
+  cached_files <- character(0)
 
   if (!is.null(cache) && file.exists(cache)) {
     env <- new.env(parent = emptyenv())
     load(cache, envir = env)
     if (exists("nmr_cache", envir = env)) {
       cached_data  <- env$nmr_cache
-      cached_files <- unique(cached_data$.filepath)
+      # normalise cached paths for reliable matching
+      cached_files <- normalizePath(unique(cached_data$.filepath),
+                                    mustWork = FALSE)
       message("Cache loaded: ", nrow(cached_data), " peaks from ",
               length(cached_files), " previously parsed file(s).")
     }
@@ -198,7 +223,9 @@ read_nmr_folder <- function(folder, cache = NULL) {
 
   if (length(new_files) == 0) {
     message("No new files found -- returning cached data.")
-    return(cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE])
+    result <- cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE]
+    result$date <- as.Date(result$date, origin = "1970-01-01")
+    return(result)
   }
 
   message("Found ", length(new_files), " new file(s) to parse",
@@ -207,7 +234,13 @@ read_nmr_folder <- function(folder, cache = NULL) {
           else "", "...")
 
   # -- parse new files --------------------------------------------------------
-  results <- lapply(new_files, read_mestreanova_jdx)
+  # parse each file and attach its full normalised path immediately
+  # this avoids any basename ambiguity in the cache tracking
+  results <- lapply(new_files, function(fp) {
+    df <- read_mestreanova_jdx(fp)
+    if (!is.null(df)) df$.filepath <- fp
+    df
+  })
   results <- Filter(Negate(is.null), results)
 
   if (length(results) == 0 && is.null(cached_data)) {
@@ -218,25 +251,19 @@ read_nmr_folder <- function(folder, cache = NULL) {
   message("Successfully parsed ", length(results), " of ",
           length(new_files), " new file(s).")
 
-  # -- combine with cache -----------------------------------------------------
+  # -- combine ----------------------------------------------------------------
   if (length(results) > 0) {
     new_data <- do.call(rbind, results)
-
-    # store full filepath internally for cache tracking
-    new_data$.filepath <- new_files[
-      new_files %in% file.path(dirname(new_files),
-                               new_data$filename)
-    ][seq_len(nrow(new_data))]
-
-    # safer filepath assignment
-    fp_lookup <- setNames(new_files, basename(new_files))
-    new_data$.filepath <- fp_lookup[new_data$filename]
 
     combined <- if (!is.null(cached_data)) {
       rbind(cached_data, new_data)
     } else {
       new_data
     }
+
+    # -- fix date column type after rbind ------------------------------------
+    # rbind can silently coerce Date to numeric -- always re-cast
+    combined$date <- as.Date(combined$date, origin = "1970-01-01")
 
     # -- save updated cache ---------------------------------------------------
     if (!is.null(cache)) {
@@ -251,6 +278,8 @@ read_nmr_folder <- function(folder, cache = NULL) {
     return(combined[, !names(combined) %in% ".filepath", drop = FALSE])
   }
 
-  # no new results but cache exists
-  cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE]
+  # no new parseable results but cache exists -- return cache
+  result <- cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE]
+  result$date <- as.Date(result$date, origin = "1970-01-01")
+  result
 }

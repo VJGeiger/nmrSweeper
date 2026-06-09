@@ -7,6 +7,7 @@ utils::globalVariables(c(
   "ppm",
   "intensity",
   "linewidth_val",
+  "text",
   # plot_nmr_map
   "shift",
   "filename",
@@ -22,6 +23,7 @@ utils::globalVariables(c(
   "y_val",
   # find_similar_peaks
   "delta",
+  "date",
   # nmr_regions dataset
   "nmr_regions"
 ))

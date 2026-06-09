@@ -71,7 +71,7 @@ find_similar_peaks <- function(nmr_data,
       message("")
 
       # print a clean table
-      cols <- intersect(c("researcher", "filename", "shift", "delta",
+      cols <- intersect(c("researcher", "filename", "date", "shift", "delta",
                           "solvent", "width", "height"), names(matches))
       tbl  <- matches[, cols, drop = FALSE]
       tbl$shift <- round(tbl$shift, 3)

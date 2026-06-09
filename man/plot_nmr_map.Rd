@@ -2,9 +2,16 @@
 % Please edit documentation in R/plot_nmr_map.R
 \name{plot_nmr_map}
 \alias{plot_nmr_map}
-\title{Plot stacked interactive NMR peaks coloured by researcher}
+\title{Plot stacked NMR peaks coloured by researcher}
 \usage{
-plot_nmr_map(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL)
+plot_nmr_map(
+  nmr_data,
+  nucleus,
+  ppm_min = NULL,
+  ppm_max = NULL,
+  interactive = TRUE,
+  show_legend = NULL
+)
 }
 \arguments{
 \item{nmr_data}{A data frame from \code{\link{read_nmr_folder}}}
@@ -16,10 +23,18 @@ plot_nmr_map(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL)
 Defaults to max shift + 10 ppm.}
 
 \item{ppm_max}{Right limit of x-axis. Defaults to min shift - 10 ppm.}
+
+\item{interactive}{Logical. If TRUE (default), returns a plotly interactive
+plot with hover tooltips. If FALSE, returns a static
+ggplot object suitable for saving.}
+
+\item{show_legend}{Logical. If TRUE, shows the researcher colour legend.
+Defaults to FALSE when interactive (tooltip suffices)
+and TRUE when static.}
 }
 \value{
-A plotly object
+A plotly or ggplot object.
 }
 \description{
-Plot stacked interactive NMR peaks coloured by researcher
+Plot stacked NMR peaks coloured by researcher
 }

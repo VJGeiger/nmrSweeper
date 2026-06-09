@@ -28,4 +28,7 @@ Optionally caches the parsed result to an \code{.rda} file. On subsequent
 calls with the same cache path, only new files (not present in the cache)
 are parsed and appended -- making repeated analysis much faster on large
 folder structures.
+
+Note: if two files in different subfolders share the same filename,
+the cache tracks them by their full path so they are distinguished correctly.
 }

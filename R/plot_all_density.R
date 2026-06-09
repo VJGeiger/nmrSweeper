@@ -48,11 +48,15 @@
 #'                       ranges to exclude before accumulation, e.g.
 #'                       \code{list(c(1.5, 2.5), c(7.2, 7.4))} to remove
 #'                       solvent peaks. \code{NULL} excludes nothing.
-#' @return A ggplot object.
+#' @param interactive    Logical. If TRUE returns a plotly interactive plot
+#'                       with hover tooltips showing ppm and intensity.
+#'                       Default FALSE.
+#' @return A ggplot or plotly object.
 #' @importFrom ggplot2 ggplot aes geom_line geom_rug geom_text
 #' @importFrom ggplot2 geom_vline geom_hline scale_x_reverse scale_y_continuous
 #' @importFrom ggplot2 scale_linewidth_identity labs theme_minimal theme element_blank
 #' @importFrom stats dnorm
+#' @importFrom plotly ggplotly
 #' @export
 plot_all_density <- function(nmr_data,
                              nucleus,
@@ -71,7 +75,8 @@ plot_all_density <- function(nmr_data,
                              colour         = "#4e79a7",
                              vline          = NULL,
                              baseline       = TRUE,
-                             exclude_ranges = NULL) {
+                             exclude_ranges = NULL,
+                             interactive    = FALSE) {
   
   # -- input validation -------------------------------------------------------
   if (!is.data.frame(nmr_data))
@@ -175,7 +180,12 @@ plot_all_density <- function(nmr_data,
                       " range(s) excluded")
   
   # -- build plot -------------------------------------------------------------
-  g <- ggplot2::ggplot(plot_df, ggplot2::aes(x = ppm, y = intensity)) +
+  g <- ggplot2::ggplot(plot_df, ggplot2::aes(
+    x    = ppm,
+    y    = intensity,
+    text = paste0("ppm: ", round(ppm, 3),
+                  "\nIntensity: ", round(intensity, 3))
+  )) +
     ggplot2::scale_x_reverse(limits = c(plot_hi, plot_lo)) +
     ggplot2::scale_y_continuous(limits = c(0, 1.05)) +
     ggplot2::labs(
@@ -184,7 +194,7 @@ plot_all_density <- function(nmr_data,
       title    = paste0(nucleus, " NMR - accumulated spectrum  (n = ",
                         nrow(sub), " peaks, ",
                         length(unique(sub$filename)), " spectra, ",
-                        length(bin_centres), " clusters)"),
+                        length(bin_centres), " bins)"),
       subtitle = sub_txt
     ) +
     ggplot2::theme_minimal(base_size = 12) +
@@ -268,5 +278,9 @@ plot_all_density <- function(nmr_data,
     )
   }
   
+  if (interactive) {
+    return(plotly::ggplotly(g, tooltip = "text"))
+  }
+
   g
 }

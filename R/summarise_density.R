@@ -99,12 +99,18 @@ summarise_density <- function(nmr_data,
     researchers <- unique(rows$researcher)
     files       <- unique(rows$filename)
 
+    has_date   <- "date" %in% names(rows) && any(!is.na(rows$date))
+    date_first <- if (has_date) as.character(min(rows$date, na.rm = TRUE)) else NA_character_
+    date_last  <- if (has_date) as.character(max(rows$date, na.rm = TRUE)) else NA_character_
+
     data.frame(
       centre        = round(mean(rows$shift), 3),
       n_peaks       = nrow(rows),
       n_spectra     = length(files),
       n_researchers = length(researchers),
       freq          = round(length(files) / total_spectra, 3),
+      date_first    = date_first,
+      date_last     = date_last,
       researchers   = paste(sort(researchers), collapse = ", "),
       files         = paste(sort(files),       collapse = ", "),
       stringsAsFactors = FALSE

@@ -1,19 +1,27 @@
 # plot_nmr_map.R
-# Interactive stacked NMR plot from parsed peak data
+# Stacked NMR peak map, interactive or static
 
-#' Plot stacked interactive NMR peaks coloured by researcher
+#' Plot stacked NMR peaks coloured by researcher
 #'
-#' @param nmr_data A data frame from \code{\link{read_nmr_folder}}
-#' @param nucleus  Character string selecting nucleus e.g. \code{"31P"},
-#'                 \code{"11B"}, \code{"13C"}.
-#' @param ppm_min  Left limit of x-axis (remember: NMR x-axis is reversed).
-#'                 Defaults to max shift + 10 ppm.
-#' @param ppm_max  Right limit of x-axis. Defaults to min shift - 10 ppm.
-#' @return A plotly object
+#' @param nmr_data    A data frame from \code{\link{read_nmr_folder}}
+#' @param nucleus     Character string selecting nucleus e.g. \code{"31P"},
+#'                   \code{"11B"}, \code{"13C"}.
+#' @param ppm_min    Left limit of x-axis (remember: NMR x-axis is reversed).
+#'                   Defaults to max shift + 10 ppm.
+#' @param ppm_max    Right limit of x-axis. Defaults to min shift - 10 ppm.
+#' @param interactive  Logical. If TRUE (default), returns a plotly interactive
+#'                    plot with hover tooltips. If FALSE, returns a static
+#'                    ggplot object suitable for saving.
+#' @param show_legend  Logical. If TRUE, shows the researcher colour legend.
+#'                    Defaults to FALSE when interactive (tooltip suffices)
+#'                    and TRUE when static.
+#' @return A plotly or ggplot object.
 #' @importFrom ggplot2 ggplot aes geom_point scale_x_reverse labs theme_minimal theme element_blank
 #' @importFrom plotly ggplotly
 #' @export
-plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL) {
+plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
+                         interactive  = TRUE,
+                         show_legend  = NULL) {
 
   # -- input validation -------------------------------------------------------
   if (!is.data.frame(nmr_data))
@@ -74,8 +82,13 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL) {
       axis.text.y        = ggplot2::element_blank(),
       axis.ticks.y       = ggplot2::element_blank(),
       panel.grid.minor   = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_blank()
+      panel.grid.major.y = ggplot2::element_blank(),
+      legend.position    = if (isTRUE(show_legend) || (is.null(show_legend) && !interactive)) "right" else "none"
     )
 
-  plotly::ggplotly(g, tooltip = "text")
+  if (interactive) {
+    return(plotly::ggplotly(g, tooltip = "text"))
+  }
+
+  g
 }
