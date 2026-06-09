@@ -21,13 +21,9 @@ since graduated.
 
 ## Workflow
 
-flowchart TD A\[“Raw NMR spectrum”\] –\> B\[“Load in MestReNova”\] B –\>
-C\[“Pick peaks”\] C –\> D\[“Export as JCAMP-DX”\] D –\> E\[“Save to lab
-folder”\] E –\> F\[“read_nmr_folder()”\] F –\> G\[“nmr_data”\] G –\>
-H\[“plot_nmr_map()”\] G –\> I\[“plot_all_density()”\] I –\>
-J\[“summarise_density()”\] J –\> K\[“find_similar_peaks()”\] style G
-fill:#4e79a7,color:#fff,stroke:#4e79a7 style K
-fill:#2d6a4f,color:#fff,stroke:#2d6a4f
+![nmrSweeper workflow](../reference/figures/workflow.svg)
+
+nmrSweeper workflow
 
 ------------------------------------------------------------------------
 

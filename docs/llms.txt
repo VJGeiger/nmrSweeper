@@ -2,7 +2,7 @@
 
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![R-CMD-check](https://github.com/VJGeiger/nmrSweeper/actions/workflows/r-cmd-check.yml/badge.svg)](https://github.com/VJGeiger/nmrSweeper/actions/workflows/r-cmd-check.yml)
+[![R-CMD-check](https://github.com/VJGeiger/nmrSweeper/actions/workflows/r.yml/badge.svg)](https://github.com/VJGeiger/nmrSweeper/actions/workflows/r.yml)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![GitHub
