@@ -42,8 +42,8 @@ vignettes/*.pdf
 # R Environment Variables
 .Renviron
 
-# pkgdown site
-docs/
+# devtools
+/doc/
 
 # translation temp files
 po/*~

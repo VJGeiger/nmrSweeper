@@ -36,6 +36,13 @@ reference:
     contents:
       - plot_nmr_map
       - plot_all_density
+      - plot_nmr_bulk
+  - title: "Analysis"
+    desc: "Peak clustering, summarisation and querying"
+    contents:
+      - summarise_density
+      - plot_summarise_density
+      - find_similar_peaks
   - title: "Reference regions"
     desc: "Chemical shift reference data and annotations"
     contents:

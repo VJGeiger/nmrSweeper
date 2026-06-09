@@ -26,20 +26,22 @@ one researcher, one reaction, one file at a time. This works for routine
 verification, but it misses patterns that only become visible when data
 is viewed collectively.
 
-Consider a peak at an unusual chemical shift. Seen once, it might be 
-dismissed as an artefact, an impurity, or simply left unassigned. Seen 
-across three independent reactions from two different researchers, it 
+Consider a peak at an unusual chemical shift. Seen once, it might be
+dismissed as an artefact, an impurity, or simply left unassigned. Seen
+across three independent reactions from two different researchers, it
 becomes a hypothesis. Seen across ten reactions, it becomes an assignment.
 
-nmrSweeper aggregates picked peaks lab-wide so these patterns emerge 
-automatically — even if the researcher who first saw the peak has long 
+nmrSweeper aggregates picked peaks lab-wide so these patterns emerge
+automatically — even if the researcher who first saw the peak has long
 since graduated.
 
 ---
 
 ## Workflow
 
+
 ![nmrSweeper workflow](../man/figures/workflow.svg)
+
 
 ---
 
@@ -56,13 +58,24 @@ NMR/
 │   └── BO001.1.fid.jdx
 ```
 
-Then read the entire folder recursively:
+Then read the entire folder recursively. Nucleus, solvent, and acquisition
+date are extracted automatically from the JDX header:
 
 ```{r read, eval = FALSE}
 nmr_data <- read_nmr_folder("path/to/NMR/")
 ```
 
-For this vignette we use the built-in synthetic ^31^P dataset which 
+For large datasets, use the cache parameter to avoid re-parsing files on
+every run:
+
+```{r cache, eval = FALSE}
+nmr_data <- read_nmr_folder("path/to/NMR/", cache = "nmr_cache.rda")
+```
+
+MestReNova supports batch export to JCAMP-DX under the Scripts/Automation
+menu, making it straightforward to export an entire archive at once.
+
+For this vignette we use the built-in synthetic ^31^P dataset which
 mimics three researchers working on phosphine and phosphine oxide chemistry:
 
 ```{r load_example}
@@ -72,11 +85,12 @@ str(example_31P)
 
 ---
 
-## Interactive peak overview — `plot_nmr_map()`
+## Interactive peak map — `plot_nmr_map()`
 
-`plot_nmr_map()` produces an interactive stacked plot of all picked peaks for 
-a given nucleus. Each row is one spectrum, coloured by researcher. Hover 
-over any point to see the file name, researcher, chemical shift, and solvent.
+`plot_nmr_map()` produces an interactive stacked plot of all picked peaks
+for a given nucleus. Each row is one spectrum, coloured by researcher.
+Hover over any point to see the file name, researcher, chemical shift,
+solvent, and acquisition date.
 
 ```{r plot_nmr_map}
 plot_nmr_map(example_31P, nucleus = "31P")
@@ -84,13 +98,20 @@ plot_nmr_map(example_31P, nucleus = "31P")
 
 Three researchers are immediately visible:
 
-- **AB** — peaks clustered around 28–31 ppm (phosphine oxides) with traces 
+- **AB** — peaks clustered around 28–31 ppm (phosphine oxides) with traces
   near −5 ppm (phosphine starting material)
-- **CD** — peaks around 18 ppm (phosphonates) with an additional peak near 42 ppm
+- **CD** — peaks around 18 ppm (phosphonates) with an additional peak near
+  42 ppm
 - **EF** — peaks near −3 ppm (tertiary phosphines) with a peak near 42 ppm
 
-The shared peak around 42 ppm in both CD and EF is already suspicious — 
+The shared peak around 42 ppm in both CD and EF is already suspicious —
 but hard to quantify from the stacked plot alone.
+
+For saving to PDF or PNG (e.g. in reports), use `interactive = FALSE`:
+
+```{r plot_nmr_map_static, eval = FALSE}
+plot_nmr_map(example_31P, nucleus = "31P", interactive = FALSE)
+```
 
 ---
 
@@ -98,7 +119,7 @@ but hard to quantify from the stacked plot alone.
 
 `plot_all_density()` accumulates all peaks into a single pseudo-spectrum.
 Each picked peak contributes a Gaussian spike. Peaks within `bin_width` ppm
-of each other are merged into one bin using hierarchical clustering.
+of each other are merged into one cluster using hierarchical clustering.
 The result is normalised to 1.
 
 ```{r density_basic}
@@ -110,8 +131,9 @@ the lab. The top 5 local maxima are labelled with their ppm value.
 
 ### Adding reference regions
 
-For supported nuclei (^11^B, ^31^P, ^13^C), chemical shift reference 
-regions can be overlaid:
+For supported nuclei (^11^B, ^31^P, ^13^C), chemical shift reference
+regions can be overlaid. These are preliminary and should be verified
+against your target compound class:
 
 ```{r density_regions}
 plot_all_density(example_31P,
@@ -142,7 +164,7 @@ plot_all_density(example_31P,
 
 ### Tuning bandwidth
 
-`bw` controls the width of the Gaussian spike per bin. Larger values 
+`bw` controls the width of the Gaussian spike per cluster. Larger values
 produce a smoother curve; smaller values preserve fine structure:
 
 ```{r density_bw}
@@ -165,51 +187,80 @@ plot_all_density(example_31P,
                  exclude_ranges = list(c(10, 25)))
 ```
 
----
+### Interactive mode
 
-## The 42 ppm mystery
+Use `interactive = TRUE` to hover over the curve and read off exact ppm
+values directly:
 
-Returning to the suspicious peak at ~42 ppm shared by researchers CD and EF.
-In the accumulated spectrum it is clearly visible as a distinct local maximum
-outside the main working regions of both researchers.
-
-For ^31^P, 42 ppm is characteristic of triphenylphosphine oxide (OPPh~3~) —
-a common contaminant in phosphine chemistry arising from incomplete exclusion
-of oxygen during workup.
-
-Once identified in the accumulated plot, the connection between CD and EF's
-work becomes clear: both researchers were using a shared reagent or glassware
-source that introduced OPPh~3~ contamination. This connection would have been 
-invisible when checking spectra individually.
-
-This is the core value of nmrSweeper — patterns that require collective 
-inspection of lab-wide data emerge automatically from the accumulated spectrum.
-
----
-
-## Reading real data
-
-For your own data, organise JDX files by researcher and point 
-`read_nmr_folder()` at the root:
-
-```{r real_data, eval = FALSE}
-library(nmrSweeper)
-
-nmr_data <- read_nmr_folder("path/to/NMR/")
-
-# overview
-plot_nmr_map(nmr_data, nucleus = "31P")
-
-# accumulated spectrum
-plot_all_density(nmr_data,
-                 nucleus      = "31P",
-                 show_regions = TRUE,
-                 label_peaks  = 5)
+```{r density_interactive}
+plot_all_density(example_31P,
+                 nucleus     = "31P",
+                 label_peaks = 5,
+                 interactive = TRUE)
 ```
 
-MestReNova supports batch export to JCAMP-DX under the 
-Scripts/Automation menu, making it straightforward to export an 
-entire archive at once.
+---
+
+## Statistical summary — `summarise_density()`
+
+`summarise_density()` returns a data frame summarising each peak cluster:
+how often it appears, across which researchers and files, and when it was
+first and last observed.
+
+```{r summarise}
+tbl <- summarise_density(example_31P, nucleus = "31P", full = TRUE)
+tbl
+```
+
+Clusters are flagged as `common` (>50% of spectra), `rare` (20–50%), or
+`unique` (<20%). By default only rare and unique clusters are returned —
+use `full = TRUE` to see all.
+
+### Visualising the summary
+
+`plot_summarise_density()` plots the clusters as a scatter chart with ppm
+on the x axis and a rarity score (1/frequency) on the y axis. Rare peaks
+float to the top:
+
+```{r plot_summarise}
+plot_summarise_density(tbl, nucleus = "31P")
+```
+
+Point shape and colour both encode the flag, so the plot is readable in
+black and white.
+
+---
+
+## Finding similar peaks — `find_similar_peaks()`
+
+Once a suspicious peak has been identified, `find_similar_peaks()` searches
+the entire dataset for spectra containing a peak near a given shift:
+
+```{r find}
+find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1)
+```
+
+The output shows that researcher CD first observed this peak in February
+2021 and researcher EF encountered it again in January 2023 — two years
+later. For ^31^P, 42 ppm is characteristic of triphenylphosphine oxide
+(OPPh~3~), a common contaminant in phosphine chemistry arising from
+incomplete exclusion of oxygen during workup.
+
+This connection would have been invisible when checking spectra
+individually. nmrSweeper surfaces it automatically from the accumulated
+lab data.
+
+---
+
+## Bulk reporting — `plot_nmr_bulk()`
+
+`plot_nmr_bulk()` generates one map and one density plot per nucleus found
+in the data and saves them to a folder — useful as a weekly lab report:
+
+```{r bulk, eval = FALSE}
+nmr_data <- read_nmr_folder("path/to/NMR/", cache = "nmr_cache.rda")
+plot_nmr_bulk(nmr_data, output_dir = "reports/")
+```
 
 ---
 
