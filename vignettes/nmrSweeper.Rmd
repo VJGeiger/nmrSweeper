@@ -1,0 +1,220 @@
+---
+title: "Getting started with nmrSweeper"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with nmrSweeper}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 8,
+  fig.height = 5,
+  warning    = FALSE,
+  message    = FALSE
+)
+library(nmrSweeper)
+```
+
+## The problem
+
+In a busy synthetic chemistry lab, spectra are checked individually —
+one researcher, one reaction, one file at a time. This works for routine
+verification, but it misses patterns that only become visible when data
+is viewed collectively.
+
+Consider a peak at an unusual chemical shift. Seen once, it might be 
+dismissed as an artefact, an impurity, or simply left unassigned. Seen 
+across three independent reactions from two different researchers, it 
+becomes a hypothesis. Seen across ten reactions, it becomes an assignment.
+
+nmrSweeper aggregates picked peaks lab-wide so these patterns emerge 
+automatically — even if the researcher who first saw the peak has long 
+since graduated.
+
+---
+
+## Workflow
+
+![nmrSweeper workflow](../man/figures/workflow.svg)
+
+---
+
+## Reading data
+
+Organise your JDX files with one subfolder per researcher:
+
+```
+NMR/
+├── Alice/
+│   ├── AL001.1.fid.jdx
+│   └── AL002.1.fid.jdx
+├── Bob/
+│   └── BO001.1.fid.jdx
+```
+
+Then read the entire folder recursively:
+
+```{r read, eval = FALSE}
+nmr_data <- read_nmr_folder("path/to/NMR/")
+```
+
+For this vignette we use the built-in synthetic ^31^P dataset which 
+mimics three researchers working on phosphine and phosphine oxide chemistry:
+
+```{r load_example}
+data(example_31P)
+str(example_31P)
+```
+
+---
+
+## Interactive peak overview — `plot_nmr()`
+
+`plot_nmr()` produces an interactive stacked plot of all picked peaks for 
+a given nucleus. Each row is one spectrum, coloured by researcher. Hover 
+over any point to see the file name, researcher, chemical shift, and solvent.
+
+```{r plot_nmr}
+plot_nmr(example_31P, nucleus = "31P")
+```
+
+Three researchers are immediately visible:
+
+- **AB** — peaks clustered around 28–31 ppm (phosphine oxides) with traces 
+  near −5 ppm (phosphine starting material)
+- **CD** — peaks around 18 ppm (phosphonates) with an additional peak near 42 ppm
+- **EF** — peaks near −3 ppm (tertiary phosphines) with a peak near 42 ppm
+
+The shared peak around 42 ppm in both CD and EF is already suspicious — 
+but hard to quantify from the stacked plot alone.
+
+---
+
+## Accumulated pseudo-spectrum — `plot_all_density()`
+
+`plot_all_density()` accumulates all peaks into a single pseudo-spectrum.
+Each picked peak contributes a Gaussian spike. Peaks within `bin_width` ppm
+of each other are merged into one bin using hierarchical clustering.
+The result is normalised to 1.
+
+```{r density_basic}
+plot_all_density(example_31P, nucleus = "31P", label_peaks = 5)
+```
+
+The accumulated spectrum immediately reveals the peak distribution across
+the lab. The top 5 local maxima are labelled with their ppm value.
+
+### Adding reference regions
+
+For supported nuclei (^11^B, ^31^P, ^13^C), chemical shift reference 
+regions can be overlaid:
+
+```{r density_regions}
+plot_all_density(example_31P,
+                 nucleus      = "31P",
+                 show_regions = TRUE,
+                 label_peaks  = 5)
+```
+
+The reference regions confirm:
+
+- The ~28–31 ppm region falls in the phosphine oxide window
+- The ~18 ppm region is consistent with phosphonates
+- The ~−3 ppm region falls in the tertiary phosphine window
+- The ~42 ppm peak also falls in the phosphine oxide/sulfide region
+
+### Varying line width
+
+Setting `vary_linewidth = TRUE` encodes the number of contributing spectra
+directly in the line thickness — thicker where more peaks agree:
+
+```{r density_lw}
+plot_all_density(example_31P,
+                 nucleus        = "31P",
+                 show_regions   = TRUE,
+                 vary_linewidth = TRUE,
+                 label_peaks    = 5)
+```
+
+### Tuning bandwidth
+
+`bw` controls the width of the Gaussian spike per bin. Larger values 
+produce a smoother curve; smaller values preserve fine structure:
+
+```{r density_bw}
+plot_all_density(example_31P,
+                 nucleus      = "31P",
+                 show_regions = TRUE,
+                 label_peaks  = 5,
+                 bw           = 1.0)
+```
+
+### Excluding ranges
+
+Known uninteresting regions can be excluded before accumulation:
+
+```{r density_excl}
+plot_all_density(example_31P,
+                 nucleus        = "31P",
+                 show_regions   = TRUE,
+                 label_peaks    = 5,
+                 exclude_ranges = list(c(10, 25)))
+```
+
+---
+
+## The 42 ppm mystery
+
+Returning to the suspicious peak at ~42 ppm shared by researchers CD and EF.
+In the accumulated spectrum it is clearly visible as a distinct local maximum
+outside the main working regions of both researchers.
+
+For ^31^P, 42 ppm is characteristic of triphenylphosphine oxide (OPPh~3~) —
+a common contaminant in phosphine chemistry arising from incomplete exclusion
+of oxygen during workup.
+
+Once identified in the accumulated plot, the connection between CD and EF's
+work becomes clear: both researchers were using a shared reagent or glassware
+source that introduced OPPh~3~ contamination. This connection would have been 
+invisible when checking spectra individually.
+
+This is the core value of nmrSweeper — patterns that require collective 
+inspection of lab-wide data emerge automatically from the accumulated spectrum.
+
+---
+
+## Reading real data
+
+For your own data, organise JDX files by researcher and point 
+`read_nmr_folder()` at the root:
+
+```{r real_data, eval = FALSE}
+library(nmrSweeper)
+
+nmr_data <- read_nmr_folder("path/to/NMR/")
+
+# overview
+plot_nmr(nmr_data, nucleus = "31P")
+
+# accumulated spectrum
+plot_all_density(nmr_data,
+                 nucleus      = "31P",
+                 show_regions = TRUE,
+                 label_peaks  = 5)
+```
+
+MestReNova supports batch export to JCAMP-DX under the 
+Scripts/Automation menu, making it straightforward to export an 
+entire archive at once.
+
+---
+
+## Session info
+
+```{r session}
+sessionInfo()
+```

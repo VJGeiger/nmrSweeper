@@ -1,0 +1,53 @@
+url: https://vjgeiger.github.io/nmrSweeper/
+
+template:
+  bootstrap: 5
+
+navbar:
+  bg: dark
+  structure:
+    left: [intro, reference, articles]
+    right: [github]
+  components:
+    github:
+      icon: fab fa-github
+      aria-label: GitHub
+      href: https://github.com/VJGeiger/nmrSweeper
+
+home:
+  sidebar:
+    structure: [links, license, community, citation, authors, dev]
+  links:
+    - text: Getting started
+      href: articles/nmrSweeper.html
+
+figures:
+  fig.width: 8
+  fig.height: 5
+
+reference:
+  - title: "Reading data"
+    desc: "Functions for reading MestReNova JCAMP-DX files"
+    contents:
+      - read_nmr_folder
+      - read_mestreanova_jdx
+  - title: "Visualisation"
+    desc: "Interactive and static NMR plots"
+    contents:
+      - plot_nmr
+      - plot_all_density
+  - title: "Reference regions"
+    desc: "Chemical shift reference data and annotations"
+    contents:
+      - nmr_reference_regions
+      - add_reference_regions
+      - nmr_regions
+  - title: "Example data"
+    desc: "Built-in datasets for testing and demonstration"
+    contents:
+      - example_31P
+
+articles:
+  - title: "Articles"
+    contents:
+      - nmrSweeper

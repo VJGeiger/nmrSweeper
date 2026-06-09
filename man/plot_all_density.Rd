@@ -17,7 +17,8 @@ plot_all_density(
   trim = TRUE,
   rug = TRUE,
   label_peaks = 5L,
-  conf_band = FALSE,
+  vary_linewidth = FALSE,
+  lw_range = c(0.3, 2),
   colour = "#4e79a7",
   vline = NULL,
   baseline = TRUE,
@@ -60,11 +61,17 @@ peak positions as tick marks below the x axis.}
 their ppm value above the peak tip. 0 disables.
 Default 5.}
 
-\item{conf_band}{Logical. If TRUE, adds a shaded +/- 1 sigma ribbon
-around the accumulated curve. Default FALSE.}
+\item{vary_linewidth}{Logical. If TRUE, the line thickness at each grid
+point scales with the number of spectra contributing
+to that region -- thicker where more peaks agree,
+thinner in sparse regions. Default FALSE.}
+
+\item{lw_range}{Numeric vector of length 2 giving the minimum and
+maximum line width when \code{vary_linewidth = TRUE}.
+Default \code{c(0.3, 2.0)}.}
 
 \item{colour}{Hex colour string used for the spectrum line, rug,
-ribbon, and peak labels. Default \code{"#4e79a7"}.}
+and peak labels. Default \code{"#4e79a7"}.}
 
 \item{vline}{Numeric vector of ppm positions at which to draw
 vertical reference lines. \code{NULL} draws none.}

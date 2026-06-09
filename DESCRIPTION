@@ -1,24 +1,25 @@
 Package: nmrSweeper
 Title: Lab-Wide NMR Quality Control for Synthetic Chemistry Groups
-Version: 0.0.1
+Version: 0.1.0
 Authors@R: 
     person("Valentin", "Geiger", , "geiger@westbor.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8794-2583"))
-Description: Reads picked peaks from MestReNova-exported JCAMP-DX files recursively
-    across a folder structure, aggregates them into a single data frame organised
-    by researcher, and produces interactive stacked plots for visual quality control.
-    Particularly useful for detecting recurring contaminant peaks across multiple
-    researchers in heteroNMR spectra (31P, 11B, 13C etc.).
+Description: Reads picked peaks from exported JCAMP-DX files recursively
+    across a folder structure, aggregates them into a single data frame, and 
+    produces interactive stacked plots for visual quality control.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
     ggplot2,
     plotly,
-    utils
+    utils	
 Suggests:
-    stringr
-URL: https://github.com/VJGEiger/nmrSweeper
+    stringr,
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+URL: https://vjgeiger.github.io/nmrSweeper/, https://github.com/VJGeiger/nmrSweeper
 BugReports: https://github.com/VJGeiger/nmrSweeper/issues
 Config/roxygen2/version: 8.0.0
 Depends: 

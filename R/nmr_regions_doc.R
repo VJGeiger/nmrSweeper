@@ -1,5 +1,5 @@
 # R/nmr_regions_doc.R
-# Dataset documentation and reference region helpers
+# Dataset documentation and reference region helpers  
 
 #' NMR chemical shift reference regions
 #'
@@ -192,3 +192,16 @@ add_reference_regions <- function(g,
 
   g
 }
+
+#' Synthetic 31P NMR example dataset
+#'
+#' A synthetic dataset mimicking a lab where three researchers work on
+#' phosphine and phosphine oxide compounds. Contains a shared mystery
+#' peak at ~42 ppm (OPPh3) across two researchers.
+#'
+#' @format A data frame with 7 columns: shift, height, width, nucleus,
+#'   solvent, filename, researcher.
+#' @examples
+#' data(example_31P)
+#' plot_nmr(example_31P, nucleus = "31P")
+"example_31P"
