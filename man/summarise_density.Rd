@@ -29,7 +29,7 @@ ranges to exclude before binning, e.g.
 
 \item{full}{Logical. If FALSE (default), returns only bins flagged
 as \code{"rare"} or \code{"unique"}. If TRUE, returns
-all bins.}
+all clusters.}
 
 \item{thresh_common}{A peak cluster appearing in more than this fraction
 of spectra is flagged \code{"common"}. Default 0.5
