@@ -3,5 +3,5 @@ bibentry(
   title    = "nmrSweeper: Lab-wide NMR quality control for synthetic chemistry groups",
   author   = person("Valentin", "Geiger"),
   year     = format(Sys.Date(), "%Y"),
-  note     = "R package version 0.0.1"
+  note     = "R package version 0.2.0"
 )
