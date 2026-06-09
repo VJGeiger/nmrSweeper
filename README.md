@@ -49,7 +49,9 @@ but usually batch conversion to jdx is possible.
 
 ## Workflow of nmrSweeper
 
-![nmrSweeper workflow](man/figures/workflow.svg)
+<p align="center">
+  <img src="man/figures/workflow.svg" alt="nmrSweeper workflow" width="80%"/>
+</p>
 
 ## Installation
 
