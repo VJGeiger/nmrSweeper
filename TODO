@@ -22,6 +22,7 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [ ] change the vignette: unstead of getting started: case study, add a gif in the readme
 - [ ] plot a timeline of aquired nmr for oversight of nmr measurements
 - [ ] reference data for solvents for 1H 13C
+- [ ] in `plot_nmr_map`: the width of the whole spectrum set to be more flexible (+-10% or set for specific nucleus)
 
 ---
 
