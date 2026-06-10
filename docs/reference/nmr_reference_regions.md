@@ -18,8 +18,8 @@ nmr_reference_regions(nucleus)
 
 ## Value
 
-A data frame with columns `xmin`, `xmax`, `label`, `colour`, or an
-informative error if the nucleus is not found.
+A data frame with columns `nucleus`, `xmin`, `xmax`, `label`, `colour`,
+or an informative error if the nucleus is not found.
 
 ## Examples
 

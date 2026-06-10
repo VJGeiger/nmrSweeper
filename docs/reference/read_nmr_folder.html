@@ -11,7 +11,7 @@ parent folder of each file is used as the researcher identifier."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">nmrSweeper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,20 +51,23 @@ parent folder of each file is used as the researcher identifier.</p>
 
 
 <dl><dt id="arg-folder">folder<a class="anchor" aria-label="anchor" href="#arg-folder"></a></dt>
-<dd><p>Path to the root folder to search.</p></dd>
+<dd><p>Character string. Path to the root folder to search.</p></dd>
 
 
 <dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
-<dd><p>Optional path to an <code>.rda</code> file for caching parsed
-results, e.g. <code>"nmr_cache.rda"</code>. If the file exists,
-only new files are parsed and appended to the cache. If
-<code>NULL</code> (default), no caching is used.</p></dd>
+<dd><p>Character string or <code>NULL</code>. Optional path to an
+<code>.rda</code> file for caching parsed results,
+e.g. <code>"nmr_cache.rda"</code>. If the file exists, only new files are
+parsed and appended to the cache. If <code>NULL</code> (default), no caching
+is used.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame combining all parsed peak tables. Files with no
-peaks or parse errors are skipped with a warning.</p>
+    <p>A data frame combining all parsed peak tables with columns
+<code>shift</code>, <code>height</code>, <code>width</code>, <code>nucleus</code>,
+<code>solvent</code>, <code>date</code>, <code>filename</code>, <code>researcher</code>.
+Files with no peaks or parse errors are skipped with a warning.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -75,7 +78,40 @@ folder structures.</p>
 <p>Note: if two files in different subfolders share the same filename,
 the cache tracks them by their full path so they are distinguished correctly.</p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="read_mestreanova_jdx.html">read_mestreanova_jdx</a></code></p></div>
+    </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="co"># basic usage</span></span></span>
+<span class="r-in"><span><span class="va">nmr_data</span> <span class="op">&lt;-</span> <span class="fu">read_nmr_folder</span><span class="op">(</span><span class="st">"path/to/NMR/"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># with caching -- only new files parsed on subsequent calls</span></span></span>
+<span class="r-in"><span><span class="va">nmr_data</span> <span class="op">&lt;-</span> <span class="fu">read_nmr_folder</span><span class="op">(</span><span class="st">"path/to/NMR/"</span>, cache <span class="op">=</span> <span class="st">"nmr_cache.rda"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># using the built-in example data</span></span></span>
+<span class="r-in"><span><span class="va">example_folder</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"example_data"</span>, package <span class="op">=</span> <span class="st">"nmrSweeper"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="va">example_folder</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">nmr_data</span> <span class="op">&lt;-</span> <span class="fu">read_nmr_folder</span><span class="op">(</span><span class="va">example_folder</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">nmr_data</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Found 6 new file(s) to parse...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Successfully parsed 6 of 6 new file(s).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 'data.frame':	12 obs. of  8 variables:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ shift     : num  28.5 6.22 3.1 45.23 12.89 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ height    : num  512000 98000 330001 290001 145000 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ width     : num  0.234 0.11 0.154 0.301 0.182 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ nucleus   : chr  "11B" "11B" "11B" "11B" ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ solvent   : chr  "CDCl3" "CDCl3" "DMSO" "CD2Cl2" ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ date      : Date, format: "2025-03-10" "2025-03-10" ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ filename  : chr  "AB001.1.fid.jdx" "AB001.1.fid.jdx" "AB002.1.fid.jdx" "AB003.1.fid.jdx" ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ researcher: chr  "AB" "AB" "AB" "AB" ...</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

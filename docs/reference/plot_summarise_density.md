@@ -1,10 +1,10 @@
-# Plot a scatter chart of peak clusters by chemical shift and frequency
+# Plot a scatter plot of peak clusters by chemical shift and frequency
 
 Takes the output of
 [`summarise_density`](https://vjgeiger.github.io/nmrSweeper/reference/summarise_density.md)
-and draws a scatter plot with chemical shift on the x axis (NMR
-convention: high ppm left) and either frequency or rarity score on the y
-axis. Points are coloured by flag (common, rare, unique).
+and draws a scatter plot with chemical shift on the ordinate and either
+frequency or rarity score on the y axis. Points are colored by flag
+(common, rare, unique).
 
 ## Usage
 

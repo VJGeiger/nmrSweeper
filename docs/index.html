@@ -16,8 +16,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Lab-Wide NMR Quality Control for Synthetic Chemistry Groups">
-<meta name="description" content="Reads picked peaks from exported JCAMP-DX files recursively across a folder structure, aggregates them into a single data frame, and produces interactive stacked plots for visual quality control.">
-<meta property="og:description" content="Reads picked peaks from exported JCAMP-DX files recursively across a folder structure, aggregates them into a single data frame, and produces interactive stacked plots for visual quality control.">
+<meta name="description" content="Reads picked peaks from exported JCAMP-DX files recursively across a folder structure, aggregates them, and produces interactive stacked plots for visual quality control.">
+<meta property="og:description" content="Reads picked peaks from exported JCAMP-DX files recursively across a folder structure, aggregates them, and produces interactive stacked plots for visual quality control.">
 <meta property="og:image" content="https://vjgeiger.github.io/nmrSweeper/logo.svg">
 </head>
 <body>
@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">nmrSweeper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,21 +61,42 @@
 <div class="section level2">
 <h2 id="needle-in-a-hay-stack---a-problem-that-is-always-ignored">Needle in a hay stack - A problem that is always ignored!<a class="anchor" aria-label="anchor" href="#needle-in-a-hay-stack---a-problem-that-is-always-ignored"></a>
 </h2>
-<p>In a busy synthetic chemistry lab, confidence in unknown peaks especially in heteroNMR spectra (<sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P) can often be low. This can be boosted by aggregating the accumulated spectra by a lab/group. In other words, while one peak might not seem logical from one reaction alone an independent reaction might facilitate hypothesis building without unnecessary labor.</p>
+<p>In a busy synthetic chemistry lab, confidence in analysis unknown peaks especially in heteroNMR spectra (<sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P) can often be low. This can be boosted by aggregating the spectra by a lab/group. In other words, while one peak might not seem logical from one reaction alone an independent reactions leading to a similar peak might facilitate hypothesis building without extra lab labor.</p>
 <p>nmrSweeper aggregates all picked peaks lab-wide so that a peak appearing across multiple researchers’ samples stands out immediately. With aggregated data, outliers can be detected and matched even if a researcher has already left the group.</p>
+<hr>
+</div>
+<div class="section level2">
+<h2 id="contents">Contents<a class="anchor" aria-label="anchor" href="#contents"></a>
+</h2>
+<ul>
+<li><a href="#why-jdx">Why jdx?</a></li>
+<li><a href="#workflow-of-nmrsweeper">Workflow</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li>
+<a href="#example">Example</a>
+<ul>
+<li><a href="#accumulated-results">Accumulated results</a></li>
+<li><a href="#statistical-summary">Statistical summary</a></li>
+<li><a href="#finding-similar-peaks">Finding similar peaks</a></li>
+</ul>
+</li>
+<li><a href="#current-limitations">Limitations</a></li>
+<li><a href="#citation">Citation</a></li>
+</ul>
+<hr>
 </div>
 <div class="section level2">
 <h2 id="why-jdx">Why JDX?<a class="anchor" aria-label="anchor" href="#why-jdx"></a>
 </h2>
-<p>While future versions might support raw spectra processing, it is important not only for research data management that non-proprietary file types are used. For NMR, this is <code>.jcamp</code> or <code>.jdx</code>. This does not work with the proprietary files directly from NMR machines, but usually batch conversion to jdx is possible!</p>
+<p>While future versions might support raw spectra processing, it is important not only for research data management that non-proprietary file types are used. For NMR, this is <code>.jcamp</code> or <code>.jdx</code>. This does not work with the proprietary files directly from NMR machines, but usually batch conversion to jdx is possible.</p>
 <hr>
 </div>
 <div class="section level2">
 <h2 id="workflow-of-nmrsweeper">Workflow of nmrSweeper<a class="anchor" aria-label="anchor" href="#workflow-of-nmrsweeper"></a>
 </h2>
-<div class="float">
-<img src="reference/figures/workflow.svg" alt="nmrSweeper workflow"><div class="figcaption">nmrSweeper workflow</div>
-</div>
+<p align="center">
+<img src="reference/figures/workflow.svg" alt="nmrSweeper workflow" width="80%"></p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -90,11 +111,11 @@
 </h2>
 <p>Organise your JDX files best with one subfolder per researcher:</p>
 <pre><code>NMR/
-├── Alice/
-│   ├── AL001.1.fid.jdx
-│   └── AL002.1.fid.jdx
-├── Bob/
-│   └── BO001.1.fid.jdx</code></pre>
+├── AB/
+│   ├── AB001.1.fid.jdx
+│   └── AB002.1.fid.jdx
+├── CD/
+│   └── CD001.1.fid.jdx</code></pre>
 <p>Then:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vjgeiger.github.io/nmrSweeper/">nmrSweeper</a></span><span class="op">)</span></span>
@@ -111,7 +132,7 @@
 <p>Hover over any point to see file name, researcher, chemical shift, and solvent.</p>
 </div>
 <div class="section level2">
-<h2 id="try-it-with-example-data">Try it with example data<a class="anchor" aria-label="anchor" href="#try-it-with-example-data"></a>
+<h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vjgeiger.github.io/nmrSweeper/">nmrSweeper</a></span><span class="op">)</span></span>
@@ -129,30 +150,32 @@
 <span><span class="co"># built-in synthetic 31P dataset — three researchers, one shared mystery peak</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/plot_nmr_map.html">plot_nmr_map</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/plot_nmr_map.html">plot_nmr_map</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span>, show_legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
-<img src="reference/figures/basic31P.png" alt="Interactive 31P NMR peak overview plot"><div class="figcaption">Interactive 31P NMR peak overview plot</div>
+<img src="reference/figures/basic31P.png" alt="Interactive 31P NMR peak overview"><div class="figcaption">Interactive 31P NMR peak overview</div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="accumulated-results">Accumulated results<a class="anchor" aria-label="anchor" href="#accumulated-results"></a>
-</h2>
+<div class="section level3">
+<h3 id="accumulated-results">Accumulated results<a class="anchor" aria-label="anchor" href="#accumulated-results"></a>
+</h3>
 <p>To gain a high-level overview you can use <code><a href="reference/plot_all_density.html">plot_all_density()</a></code></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://vjgeiger.github.io/nmrSweeper/">nmrSweeper</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># the accumulated plot reveals a recurring peak around 42 ppm</span></span>
 <span><span class="co"># shared by researchers CD and EF -- likely OPPh3 contamination</span></span>
 <span><span class="fu"><a href="reference/plot_all_density.html">plot_all_density</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span>,</span>
 <span>                 show_regions <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                 label_peaks  <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p>This gives an output describing the process:</p>
+<pre><code>Peaks before binning: 27
+Clusters after merging: 11
+Sigma: 0.13 ppm
+...</code></pre>
 <div class="float">
-<img src="reference/figures/plot_all_desnity_31P_example.png" alt="Accumulated 31P NMR pseudo-spectrum"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum</div>
+<img src="reference/figures/plot_all_density_31P_example.png" alt="Accumulated 31P NMR pseudo-spectrum"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum</div>
 </div>
 <p>The accumulation uses two key parameters: <code>bin_width</code> controls how close two peaks must be (in ppm) to be merged into one cluster, and <code>bw</code> sets the width of the Gaussian spike drawn for each cluster — larger values produce a smoother curve, smaller values preserve fine structure.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/plot_all_density.html">plot_all_density</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span>,</span>
@@ -160,10 +183,10 @@
 <span>                 label_peaks  <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>                 bw <span class="op">=</span> <span class="fl">1.0</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
-<img src="reference/figures/plot_all_desnity_31P_example_highbw.png" alt="Accumulated 31P NMR pseudo-spectrum high bandwidth"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum high bandwidth</div>
+<img src="reference/figures/plot_all_density_31P_example_highbw.png" alt="Accumulated 31P NMR pseudo-spectrum high bandwidth"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum high bandwidth</div>
 </div>
 <p>One can set a target window with <code>ppm_min</code> and <code>ppm_max</code>. A selection of <code>label_peaks = x</code> allows to label the top <code>x</code> peaks with the corresponding ppm value for reference.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># includes 10 labeled peaks</span></span>
@@ -171,10 +194,10 @@
 <span>                 show_regions <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                 label_peaks <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
-<img src="reference/figures/plot_all_desnity_31P_example_label.png" alt="Accumulated 31P NMR pseudo-spectrum with 10 labels"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum with 10 labels</div>
+<img src="reference/figures/plot_all_density_31P_example_label.png" alt="Accumulated 31P NMR pseudo-spectrum with 10 labels"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum with 10 labels</div>
 </div>
 <p>If certain peaks have been recognised as not important they can be excluded from the density plot.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># excludes the range from 10 to 25 ppm</span></span>
@@ -182,38 +205,48 @@
 <span>                 show_regions   <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                 exclude_ranges <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
-<img src="reference/figures/plot_all_desnity_31P_example_excl_ranges.png" alt="Accumulated 31P NMR pseudo-spectrum with excluded range"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum with excluded range</div>
+<img src="reference/figures/plot_all_density_31P_example_excl_ranges.png" alt="Accumulated 31P NMR pseudo-spectrum with excluded range"><div class="figcaption">Accumulated 31P NMR pseudo-spectrum with excluded range</div>
 </div>
 </div>
-<div class="section level2">
-<h2 id="statistical-summary">Statistical summary<a class="anchor" aria-label="anchor" href="#statistical-summary"></a>
-</h2>
-<p><code><a href="reference/summarise_density.html">summarise_density()</a></code> returns a table of peak clusters with frequency flags — how often each peak appears across all spectra, which researchers observed it, and when it was first and last seen.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/summarise_density.html">summarise_density</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span>, full <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<div class="section level3">
+<h3 id="statistical-summary">Statistical summary<a class="anchor" aria-label="anchor" href="#statistical-summary"></a>
+</h3>
+<p><code><a href="reference/summarise_density.html">summarise_density()</a></code> returns a table of peak clusters with frequency flags - how often each peak appears across all spectra. Of course, single artifacts would flag high, that’s why one can set a cut-off value (hwo many % of spectra do need to show this peak).</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/summarise_density.html">summarise_density</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span>, full <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/plot_summarise_density.html">plot_summarise_density</a></span><span class="op">(</span><span class="va">tbl</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span><span class="op">)</span></span></code></pre></div>
+<p>The output summarizes important parameters:</p>
+<pre><code>3 peak cluster(s) removed by min_freq = 0.1 (appearing in &lt;10% of spectra). Use min_freq = 0 to see all.</code></pre>
 <div class="float">
 <img src="reference/figures/plot_summarise_density_31P.png" alt="Peak cluster frequency plot"><div class="figcaption">Peak cluster frequency plot</div>
 </div>
-<p>Rare peaks float to the top (rarity score = 1/frequency). Point shape and colour both encode the flag so the plot is readable in black and white.</p>
+<p>Rare peaks float to the top (rarity score = 1/frequency) - this can be fliped to just frequecy with <code>reciprocal = FALSE</code>. Point shape and colour both encode the flag so the plot is readable in black and white. With the <code>interactive = TRUE</code> you can explore the data by hand. Mind also that the frequency is displayed on a log scale.</p>
 </div>
-<div class="section level2">
-<h2 id="finding-similar-peaks">Finding similar peaks<a class="anchor" aria-label="anchor" href="#finding-similar-peaks"></a>
-</h2>
+<div class="section level3">
+<h3 id="finding-similar-peaks">Finding similar peaks<a class="anchor" aria-label="anchor" href="#finding-similar-peaks"></a>
+</h3>
 <p>Once a suspicious peak is identified, <code><a href="reference/find_similar_peaks.html">find_similar_peaks()</a></code> searches the entire dataset for matching peaks across all researchers and files — including acquisition date:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/find_similar_peaks.html">find_similar_peaks</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span>, shift <span class="op">=</span> <span class="fl">42.1</span><span class="op">)</span></span></code></pre></div>
-<p>This reveals that researcher CD first observed the peak in February 2021 and researcher EF encountered the same peak in January 2023. For <sup>31</sup>P, 42 ppm is characteristic of OPPh<sub>3</sub> — a common contaminant in phosphine chemistry.</p>
+<p>Gives an output:</p>
+<pre><code>Searching for 31P peaks within +/- 0.5 ppm of 42.1 ppm
+
+Found 4 peak(s) across 2 researcher(s) in 4 spectrum/spectra:
+ researcher  filename shift delta solvent width   height
+         CD CD001.jdx  42.1   0.0     THF  0.20  8370858
+         EF EF001.jdx  42.0   0.1  CD2Cl2  0.22 11893826
+         CD CD002.jdx  42.3   0.2  CD2Cl2  0.21 13871144
+         EF EF004.jdx  42.4   0.3   CDCl3  0.19  9277885</code></pre>
+<p>The user can vary the tolerance value.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="bulk-reporting">Bulk reporting<a class="anchor" aria-label="anchor" href="#bulk-reporting"></a>
 </h2>
-<p><code><a href="reference/plot_nmr_bulk.html">plot_nmr_bulk()</a></code> generates one map and one density plot per nucleus and saves them to a folder — useful as a weekly lab report:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p>To make it as user-friendly as possible there is an <code><a href="reference/plot_nmr_bulk.html">plot_nmr_bulk()</a></code> option. This sweeps through a high-level folder and generates one map and one density plot per nucleus and saves them to a designated folder.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nmr_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_nmr_folder.html">read_nmr_folder</a></span><span class="op">(</span><span class="st">"path/to/NMR/"</span>, cache <span class="op">=</span> <span class="st">"nmr_cache.rda"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/plot_nmr_bulk.html">plot_nmr_bulk</a></span><span class="op">(</span><span class="va">nmr_data</span>, output_dir <span class="op">=</span> <span class="st">"reports/"</span><span class="op">)</span></span></code></pre></div>
 </div>

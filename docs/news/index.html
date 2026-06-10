@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nmrSweeper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +31,44 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.1" id="nmrsweeper-001">nmrSweeper 0.0.1<a class="anchor" aria-label="anchor" href="#nmrsweeper-001"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="nmrsweeper-020">nmrSweeper 0.2.0<a class="anchor" aria-label="anchor" href="#nmrsweeper-020"></a></h2>
+<div class="section level3">
+<h3 id="new-functions-0-2-0">New functions<a class="anchor" aria-label="anchor" href="#new-functions-0-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/summarise_density.html">summarise_density()</a></code> - statistical summary of peak clusters with frequency flags (common, rare, unique)</li>
+<li>
+<code><a href="../reference/plot_summarise_density.html">plot_summarise_density()</a></code> - rarity scatter plot of peak clusters with reciprocal frequency scoring and optional log scale</li>
+<li>
+<code><a href="../reference/find_similar_peaks.html">find_similar_peaks()</a></code> - nearest-neighbour search returning all peaks within a tolerance window of a query shift, sorted by distance</li>
+<li>
+<code><a href="../reference/plot_nmr_bulk.html">plot_nmr_bulk()</a></code> - generate map and density plots for all nuclei of a high-level folder and save to a output folder in one call.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-in-existing-functions-0-2-0">New features in existing functions<a class="anchor" aria-label="anchor" href="#new-features-in-existing-functions-0-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/read_nmr_folder.html">read_nmr_folder()</a></code> - added <code>cache</code> parameter for incremental parsing of large folder structures</li>
+<li>
+<code><a href="../reference/read_mestreanova_jdx.html">read_mestreanova_jdx()</a></code> - now extracts acquisition date from <code>##LONGDATE=</code> field. Output data frame gains a <code>date</code> column of class <code>Date</code>.</li>
+<li>
+<code><a href="../reference/plot_nmr_map.html">plot_nmr_map()</a></code> - renamed from <code>plot_nmr()</code>. Added <code>interactive</code> parameter (default TRUE) and <code>show_legend</code> parameter</li>
+<li>
+<code><a href="../reference/plot_all_density.html">plot_all_density()</a></code> - added <code>interactive</code>, <code>vary_linewidth</code>, <code>vline</code>, <code>baseline</code>, <code>colour</code>, and <code>exclude_ranges</code> parameters. Binning now uses hierarchical clustering (<code>hclust</code>) for order-independent results.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="internal-changes-0-2-0">Internal changes<a class="anchor" aria-label="anchor" href="#internal-changes-0-2-0"></a></h3>
+<ul><li>Shared helpers extracted to <code>zzz.R</code>: <code>.subset_nucleus()</code>, <code>.exclude_ranges()</code>, <code>.bin_peaks()</code>, <code>.select_sigma()</code>.</li>
+<li>All <code><a href="https://rdrr.io/r/utils/globalVariables.html" class="external-link">globalVariables()</a></code> declarations consolidated in <code>globals.R</code>.</li>
+<li>Input validation added consistently across all functions.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-0"></a></h3>
+<ul><li>Fixed <code>geom_line()</code> grouping issue in <code><a href="../reference/plot_all_density.html">plot_all_density()</a></code> caused by <code>text</code> aesthetic creating implicit groups.</li>
+<li>Fixed <code>Date</code> column type coercion after <code>rbind</code> in <code><a href="../reference/read_nmr_folder.html">read_nmr_folder()</a></code>.</li>
+<li>Fixed cache filepath tracking using <code><a href="https://rdrr.io/r/base/normalizePath.html" class="external-link">normalizePath()</a></code> for reliable cross-platform comparison.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0" id="nmrsweeper-010">nmrSweeper 0.1.0<a class="anchor" aria-label="anchor" href="#nmrsweeper-010"></a></h2>
 <ul><li>Initial release.</li>
 <li>
 <code><a href="../reference/read_mestreanova_jdx.html">read_mestreanova_jdx()</a></code> and <code><a href="../reference/read_nmr_folder.html">read_nmr_folder()</a></code> for parsing MestReNova JCAMP-DX exports.</li>
@@ -42,7 +79,8 @@
 <li>
 <code>nmr_regions</code> dataset with reference chemical shift windows for 11B, 31P, and 13C.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

@@ -1,11 +1,10 @@
 # Summarise recurring and unusual peaks across all spectra
 
 Peaks that are close together in ppm (within `bin_width`) are grouped
-into one peak cluster – they are assumed to represent the same chemical
+into one peak cluster - they are assumed to represent the same chemical
 shift appearing across multiple spectra. Each cluster is then
 characterised by how often it appears across all spectra: a cluster
-present in most spectra is likely a genuine product or known impurity;
-one appearing in only one or two spectra is worth investigating.
+present in most spectra is likely a genuine product or known impurity.
 
 ## Usage
 

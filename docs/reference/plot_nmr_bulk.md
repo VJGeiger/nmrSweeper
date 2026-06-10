@@ -1,12 +1,11 @@
-# Generate overview plots for all nuclei in a dataset
+# Generate overview plots for all nuclei in a given high-level folder
 
 Given a parsed `nmr_data` data frame, automatically detects all nuclei
 present and saves one
 [`plot_nmr_map`](https://vjgeiger.github.io/nmrSweeper/reference/plot_nmr_map.md)
 and one
 [`plot_all_density`](https://vjgeiger.github.io/nmrSweeper/reference/plot_all_density.md)
-per nucleus to `output_dir`. Useful as a Monday morning function – run
-it on the weekend's data and get a folder of up-to-date plots.
+per nucleus to `output_dir`.
 
 ## Usage
 

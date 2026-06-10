@@ -22,17 +22,34 @@ detection.
 
 ## Needle in a hay stack - A problem that is always ignored!
 
-In a busy synthetic chemistry lab, confidence in unknown peaks
+In a busy synthetic chemistry lab, confidence in analysis unknown peaks
 especially in heteroNMR spectra (¹³C, ¹¹B, ³¹P) can often be low. This
-can be boosted by aggregating the accumulated spectra by a lab/group. In
-other words, while one peak might not seem logical from one reaction
-alone an independent reaction might facilitate hypothesis building
-without unnecessary labor.
+can be boosted by aggregating the spectra by a lab/group. In other
+words, while one peak might not seem logical from one reaction alone an
+independent reactions leading to a similar peak might facilitate
+hypothesis building without extra lab labor.
 
 nmrSweeper aggregates all picked peaks lab-wide so that a peak appearing
 across multiple researchers’ samples stands out immediately. With
 aggregated data, outliers can be detected and matched even if a
 researcher has already left the group.
+
+------------------------------------------------------------------------
+
+## Contents
+
+- [Why jdx?](#why-jdx)
+- [Workflow](#workflow-of-nmrsweeper)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Example](#example)
+  - [Accumulated results](#accumulated-results)
+  - [Statistical summary](#statistical-summary)
+  - [Finding similar peaks](#finding-similar-peaks)
+- [Limitations](#current-limitations)
+- [Citation](#citation)
+
+------------------------------------------------------------------------
 
 ## Why JDX?
 
@@ -40,15 +57,13 @@ While future versions might support raw spectra processing, it is
 important not only for research data management that non-proprietary
 file types are used. For NMR, this is `.jcamp` or `.jdx`. This does not
 work with the proprietary files directly from NMR machines, but usually
-batch conversion to jdx is possible!
+batch conversion to jdx is possible.
 
 ------------------------------------------------------------------------
 
 ## Workflow of nmrSweeper
 
 ![nmrSweeper workflow](reference/figures/workflow.svg)
-
-nmrSweeper workflow
 
 ## Installation
 
@@ -65,11 +80,11 @@ Dependencies: `utils`, `ggplot2`, `plotly`
 Organise your JDX files best with one subfolder per researcher:
 
     NMR/
-    ├── Alice/
-    │   ├── AL001.1.fid.jdx
-    │   └── AL002.1.fid.jdx
-    ├── Bob/
-    │   └── BO001.1.fid.jdx
+    ├── AB/
+    │   ├── AB001.1.fid.jdx
+    │   └── AB002.1.fid.jdx
+    ├── CD/
+    │   └── CD001.1.fid.jdx
 
 Then:
 
@@ -91,7 +106,7 @@ plot_nmr_map(nmr_data, nucleus = "31P")
 Hover over any point to see file name, researcher, chemical shift, and
 solvent.
 
-## Try it with example data
+## Example
 
 ``` r
 
@@ -110,15 +125,14 @@ plot_all_density(nmr_data, nucleus = "11B", show_regions = TRUE)
 # built-in synthetic 31P dataset — three researchers, one shared mystery peak
 data(example_31P)
 
-plot_nmr_map(example_31P, nucleus = "31P")
+plot_nmr_map(example_31P, nucleus = "31P", show_legend = TRUE)
 ```
 
-![Interactive 31P NMR peak overview
-plot](reference/figures/basic31P.png)
+![Interactive 31P NMR peak overview](reference/figures/basic31P.png)
 
-Interactive 31P NMR peak overview plot
+Interactive 31P NMR peak overview
 
-## Accumulated results
+### Accumulated results
 
 To gain a high-level overview you can use
 [`plot_all_density()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_all_density.md)
@@ -127,8 +141,6 @@ To gain a high-level overview you can use
 
 library(nmrSweeper)
 
-data(example_31P)
-
 # the accumulated plot reveals a recurring peak around 42 ppm
 # shared by researchers CD and EF -- likely OPPh3 contamination
 plot_all_density(example_31P, nucleus = "31P",
@@ -136,8 +148,15 @@ plot_all_density(example_31P, nucleus = "31P",
                  label_peaks  = 5)
 ```
 
+This gives an output describing the process:
+
+    Peaks before binning: 27
+    Clusters after merging: 11
+    Sigma: 0.13 ppm
+    ...
+
 ![Accumulated 31P NMR
-pseudo-spectrum](reference/figures/plot_all_desnity_31P_example.png)
+pseudo-spectrum](reference/figures/plot_all_density_31P_example.png)
 
 Accumulated 31P NMR pseudo-spectrum
 
@@ -157,7 +176,7 @@ plot_all_density(example_31P, nucleus = "31P",
 ```
 
 ![Accumulated 31P NMR pseudo-spectrum high
-bandwidth](reference/figures/plot_all_desnity_31P_example_highbw.png)
+bandwidth](reference/figures/plot_all_density_31P_example_highbw.png)
 
 Accumulated 31P NMR pseudo-spectrum high bandwidth
 
@@ -176,7 +195,7 @@ plot_all_density(example_31P, nucleus = "31P",
 ```
 
 ![Accumulated 31P NMR pseudo-spectrum with 10
-labels](reference/figures/plot_all_desnity_31P_example_label.png)
+labels](reference/figures/plot_all_density_31P_example_label.png)
 
 Accumulated 31P NMR pseudo-spectrum with 10 labels
 
@@ -194,35 +213,40 @@ plot_all_density(example_31P, nucleus = "31P",
 ```
 
 ![Accumulated 31P NMR pseudo-spectrum with excluded
-range](reference/figures/plot_all_desnity_31P_example_excl_ranges.png)
+range](reference/figures/plot_all_density_31P_example_excl_ranges.png)
 
 Accumulated 31P NMR pseudo-spectrum with excluded range
 
-## Statistical summary
+### Statistical summary
 
 [`summarise_density()`](https://vjgeiger.github.io/nmrSweeper/reference/summarise_density.md)
-returns a table of peak clusters with frequency flags — how often each
-peak appears across all spectra, which researchers observed it, and when
-it was first and last seen.
+returns a table of peak clusters with frequency flags - how often each
+peak appears across all spectra. Of course, single artifacts would flag
+high, that’s why one can set a cut-off value (hwo many % of spectra do
+need to show this peak).
 
 ``` r
-
-data(example_31P)
 
 tbl <- summarise_density(example_31P, nucleus = "31P", full = TRUE)
 plot_summarise_density(tbl, nucleus = "31P")
 ```
+
+The output summarizes important parameters:
+
+    3 peak cluster(s) removed by min_freq = 0.1 (appearing in <10% of spectra). Use min_freq = 0 to see all.
 
 ![Peak cluster frequency
 plot](reference/figures/plot_summarise_density_31P.png)
 
 Peak cluster frequency plot
 
-Rare peaks float to the top (rarity score = 1/frequency). Point shape
-and colour both encode the flag so the plot is readable in black and
-white.
+Rare peaks float to the top (rarity score = 1/frequency) - this can be
+fliped to just frequecy with `reciprocal = FALSE`. Point shape and
+colour both encode the flag so the plot is readable in black and white.
+With the `interactive = TRUE` you can explore the data by hand. Mind
+also that the frequency is displayed on a log scale.
 
-## Finding similar peaks
+### Finding similar peaks
 
 Once a suspicious peak is identified,
 [`find_similar_peaks()`](https://vjgeiger.github.io/nmrSweeper/reference/find_similar_peaks.md)
@@ -236,16 +260,25 @@ data(example_31P)
 find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1)
 ```
 
-This reveals that researcher CD first observed the peak in February 2021
-and researcher EF encountered the same peak in January 2023. For ³¹P, 42
-ppm is characteristic of OPPh₃ — a common contaminant in phosphine
-chemistry.
+Gives an output:
+
+    Searching for 31P peaks within +/- 0.5 ppm of 42.1 ppm
+
+    Found 4 peak(s) across 2 researcher(s) in 4 spectrum/spectra:
+     researcher  filename shift delta solvent width   height
+             CD CD001.jdx  42.1   0.0     THF  0.20  8370858
+             EF EF001.jdx  42.0   0.1  CD2Cl2  0.22 11893826
+             CD CD002.jdx  42.3   0.2  CD2Cl2  0.21 13871144
+             EF EF004.jdx  42.4   0.3   CDCl3  0.19  9277885
+
+The user can vary the tolerance value.
 
 ## Bulk reporting
 
+To make it as user-friendly as possible there is an
 [`plot_nmr_bulk()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_nmr_bulk.md)
-generates one map and one density plot per nucleus and saves them to a
-folder — useful as a weekly lab report:
+option. This sweeps through a high-level folder and generates one map
+and one density plot per nucleus and saves them to a designated folder.
 
 ``` r
 
@@ -298,7 +331,7 @@ Interactive and static NMR plots
 - [`plot_all_density()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_all_density.md)
   : Plot an accumulated pseudo-spectrum across all spectra
 - [`plot_nmr_bulk()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_nmr_bulk.md)
-  : Generate overview plots for all nuclei in a dataset
+  : Generate overview plots for all nuclei in a given high-level folder
 
 ## Analysis
 
@@ -307,10 +340,10 @@ Peak clustering, summarisation and querying
 - [`summarise_density()`](https://vjgeiger.github.io/nmrSweeper/reference/summarise_density.md)
   : Summarise recurring and unusual peaks across all spectra
 - [`plot_summarise_density()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_summarise_density.md)
-  : Plot a scatter chart of peak clusters by chemical shift and
-  frequency
+  : Plot a scatter plot of peak clusters by chemical shift and frequency
 - [`find_similar_peaks()`](https://vjgeiger.github.io/nmrSweeper/reference/find_similar_peaks.md)
-  : Find peaks across all spectra near a given chemical shift
+  : Find peaks across all spectra near a given chemical shift and
+  tolerance
 
 ## Reference regions
 
@@ -328,7 +361,9 @@ Chemical shift reference data and annotations
 Built-in datasets for testing and demonstration
 
 - [`example_31P`](https://vjgeiger.github.io/nmrSweeper/reference/example_31P.md)
-  : Synthetic 31P NMR example dataset
+  :
+
+  Synthetic ³¹P NMR example dataset
 
 # Articles
 

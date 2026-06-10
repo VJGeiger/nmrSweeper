@@ -13,7 +13,7 @@ staggered by bump."><meta property="og:image" content="https://vjgeiger.github.i
 
     <a class="navbar-brand me-2" href="../index.html">nmrSweeper</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@ staggered by bump."><meta property="og:image" content="https://vjgeiger.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Add reference region annotations to a ggplot NMR spectrum</h1>
-      <small class="dont-index">Source: <a href="https://github.com/VJGeiger/nmrSweeper/blob/HEAD/R/nmr_regions_doc.R" class="external-link"><code>R/nmr_regions_doc.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/VJGeiger/nmrSweeper/blob/HEAD/R/add_reference_regions.R" class="external-link"><code>R/add_reference_regions.R</code></a></small>
       <div class="d-none name"><code>add_reference_regions.Rd</code></div>
     </div>
 
@@ -68,19 +68,22 @@ staggered by <code>bump</code>.</p>
 
 
 <dt id="arg-nucleus">nucleus<a class="anchor" aria-label="anchor" href="#arg-nucleus"></a></dt>
-<dd><p>Character string passed to <code><a href="nmr_reference_regions.html">nmr_reference_regions</a></code>.</p></dd>
+<dd><p>Character string passed to
+<code><a href="nmr_reference_regions.html">nmr_reference_regions</a></code>.</p></dd>
 
 
 <dt id="arg-plot-lo">plot_lo<a class="anchor" aria-label="anchor" href="#arg-plot-lo"></a></dt>
-<dd><p>Numeric. Lower ppm bound of the visible plot range.</p></dd>
+<dd><p>Numeric. Lower ppm bound of the visible plot range.
+Default <code>-Inf</code>.</p></dd>
 
 
 <dt id="arg-plot-hi">plot_hi<a class="anchor" aria-label="anchor" href="#arg-plot-hi"></a></dt>
-<dd><p>Numeric. Upper ppm bound of the visible plot range.</p></dd>
+<dd><p>Numeric. Upper ppm bound of the visible plot range.
+Default <code>Inf</code>.</p></dd>
 
 
 <dt id="arg-fill-regions">fill_regions<a class="anchor" aria-label="anchor" href="#arg-fill-regions"></a></dt>
-<dd><p>Logical. If TRUE (default), draw semi-transparent
+<dd><p>Logical. If TRUE (default), draws semi-transparent
 background fill bands behind the spectrum.</p></dd>
 
 
@@ -95,12 +98,13 @@ Default <code>1.15</code>.</p></dd>
 
 
 <dt id="arg-bump">bump<a class="anchor" aria-label="anchor" href="#arg-bump"></a></dt>
-<dd><p>Vertical offset added to arrows that overlap a
-lower arrow. Default <code>0.12</code>.</p></dd>
+<dd><p>Vertical offset added to arrows that overlap a lower
+arrow. Default <code>0.12</code>.</p></dd>
 
 
 <dt id="arg-label-gap">label_gap<a class="anchor" aria-label="anchor" href="#arg-label-gap"></a></dt>
-<dd><p>Gap between arrow line and label text. Default <code>0.03</code>.</p></dd>
+<dd><p>Gap between arrow line and label text in intensity
+units. Default <code>0.03</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -108,6 +112,15 @@ lower arrow. Default <code>0.12</code>.</p></dd>
     <p>The ggplot object with annotations added.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">example_31P</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="plot_all_density.html">plot_all_density</a></span><span class="op">(</span><span class="va">example_31P</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">add_reference_regions</span><span class="op">(</span><span class="va">g</span>, nucleus <span class="op">=</span> <span class="st">"31P"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

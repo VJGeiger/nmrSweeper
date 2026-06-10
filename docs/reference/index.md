@@ -18,7 +18,7 @@ Interactive and static NMR plots
 - [`plot_all_density()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_all_density.md)
   : Plot an accumulated pseudo-spectrum across all spectra
 - [`plot_nmr_bulk()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_nmr_bulk.md)
-  : Generate overview plots for all nuclei in a dataset
+  : Generate overview plots for all nuclei in a given high-level folder
 
 ## Analysis
 
@@ -27,10 +27,10 @@ Peak clustering, summarisation and querying
 - [`summarise_density()`](https://vjgeiger.github.io/nmrSweeper/reference/summarise_density.md)
   : Summarise recurring and unusual peaks across all spectra
 - [`plot_summarise_density()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_summarise_density.md)
-  : Plot a scatter chart of peak clusters by chemical shift and
-  frequency
+  : Plot a scatter plot of peak clusters by chemical shift and frequency
 - [`find_similar_peaks()`](https://vjgeiger.github.io/nmrSweeper/reference/find_similar_peaks.md)
-  : Find peaks across all spectra near a given chemical shift
+  : Find peaks across all spectra near a given chemical shift and
+  tolerance
 
 ## Reference regions
 
@@ -48,4 +48,6 @@ Chemical shift reference data and annotations
 Built-in datasets for testing and demonstration
 
 - [`example_31P`](https://vjgeiger.github.io/nmrSweeper/reference/example_31P.md)
-  : Synthetic 31P NMR example dataset
+  :
+
+  Synthetic ³¹P NMR example dataset

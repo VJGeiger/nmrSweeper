@@ -1,9 +1,8 @@
-# Find peaks across all spectra near a given chemical shift
+# Find peaks across all spectra near a given chemical shift and tolerance
 
 Searches the dataset for all picked peaks within `tolerance` ppm of a
 query shift. Returns a data frame of matching peaks sorted by distance
-from the query, making it easy to see who observed a peak near a given
-position and in which spectra.
+from the query.
 
 ## Usage
 
@@ -51,19 +50,19 @@ find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1)
 #> 
 #> Found 4 peak(s) across 2 researcher(s) in 4 spectrum/spectra:
 #> 
-#>  researcher  filename shift delta solvent width   height
-#>          CD CD001.jdx  42.1   0.0     THF  0.20  8370858
-#>          EF EF001.jdx  42.0   0.1  CD2Cl2  0.22 11893826
-#>          CD CD002.jdx  42.3   0.2  CD2Cl2  0.21 13871144
-#>          EF EF004.jdx  42.4   0.3   CDCl3  0.19  9277885
+#>  researcher  filename       date shift delta solvent width   height
+#>          CD CD001.jdx 2021-02-08  42.1   0.0     THF  0.20  8370858
+#>          EF EF001.jdx 2023-01-17  42.0   0.1  CD2Cl2  0.22 11893826
+#>          CD CD002.jdx 2021-03-15  42.3   0.2  CD2Cl2  0.21 13871144
+#>          EF EF004.jdx 2023-06-14  42.4   0.3   CDCl3  0.19  9277885
 find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1, tolerance = 1.0)
 #> Searching for 31P peaks within +/- 1 ppm of 42.1 ppm
 #> 
 #> Found 4 peak(s) across 2 researcher(s) in 4 spectrum/spectra:
 #> 
-#>  researcher  filename shift delta solvent width   height
-#>          CD CD001.jdx  42.1   0.0     THF  0.20  8370858
-#>          EF EF001.jdx  42.0   0.1  CD2Cl2  0.22 11893826
-#>          CD CD002.jdx  42.3   0.2  CD2Cl2  0.21 13871144
-#>          EF EF004.jdx  42.4   0.3   CDCl3  0.19  9277885
+#>  researcher  filename       date shift delta solvent width   height
+#>          CD CD001.jdx 2021-02-08  42.1   0.0     THF  0.20  8370858
+#>          EF EF001.jdx 2023-01-17  42.0   0.1  CD2Cl2  0.22 11893826
+#>          CD CD002.jdx 2021-03-15  42.3   0.2  CD2Cl2  0.21 13871144
+#>          EF EF004.jdx 2023-06-14  42.4   0.3   CDCl3  0.19  9277885
 ```

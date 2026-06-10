@@ -2,19 +2,26 @@
 
 ## The problem
 
-In a busy synthetic chemistry lab, spectra are checked individually —
-one researcher, one reaction, one file at a time. This works for routine
-verification, but it misses patterns that only become visible when data
-is viewed collectively.
+In a busy synthetic chemistry lab, spectra are checked individually -
+one researcher, one reaction or even one file at a time. This works for
+routine verification, but it misses patterns that only become visible
+when data is viewed collectively.
 
-Consider a peak at an unusual chemical shift. Seen once, it might be
-dismissed as an artefact, an impurity, or simply left unassigned. Seen
-across three independent reactions from two different researchers, it
-becomes a hypothesis. Seen across ten reactions, it becomes an
-assignment.
+There are two points to address:
+
+1.  Consider a peak at an unusual chemical shift. Seen once, it might be
+    dismissed as an artifact, an impurity, or simply left unassigned.
+    Seen across three independent reactions from two different
+    researchers, it becomes a hypothesis. Seen across ten reactions, it
+    becomes an assignment.
+
+2.  If a researcher leaves the group a big chuck of that knowledge also
+    leaves the group. If projects are picked up again or old knowledge
+    is required the process can becomes tedious for new research to
+    prosper.
 
 nmrSweeper aggregates picked peaks lab-wide so these patterns emerge
-automatically — even if the researcher who first saw the peak has long
+automatically - even if the researcher who first saw the peak has long
 since graduated.
 
 ------------------------------------------------------------------------
@@ -23,13 +30,11 @@ since graduated.
 
 ![nmrSweeper workflow](../reference/figures/workflow.svg)
 
-nmrSweeper workflow
-
 ------------------------------------------------------------------------
 
 ## Reading data
 
-Organise your JDX files with one subfolder per researcher:
+Best organise your JDX files with one subfolder per researcher:
 
     NMR/
     ├── Alice/
@@ -65,19 +70,20 @@ three researchers working on phosphine and phosphine oxide chemistry:
 
 data(example_31P)
 str(example_31P)
-#> 'data.frame':    27 obs. of  7 variables:
+#> 'data.frame':    27 obs. of  8 variables:
 #>  $ shift     : num  28.3 -4.8 29.1 -4.9 28.7 -5.1 31.2 28.9 31 29.3 ...
 #>  $ height    : num  12741917 8870604 7790801 11078048 13109791 ...
 #>  $ width     : num  0.12 0.09 0.11 0.1 0.13 0.09 0.15 0.12 0.14 0.11 ...
 #>  $ nucleus   : chr  "31P" "31P" "31P" "31P" ...
 #>  $ solvent   : chr  "CD2Cl2" "CD2Cl2" "THF" "CDCl3" ...
+#>  $ date      : Date, format: "2021-03-12" "2021-03-12" ...
 #>  $ filename  : chr  "AB001.jdx" "AB001.jdx" "AB002.jdx" "AB002.jdx" ...
 #>  $ researcher: chr  "AB" "AB" "AB" "AB" ...
 ```
 
 ------------------------------------------------------------------------
 
-## Interactive peak map — `plot_nmr_map()`
+## Interactive peak map - `plot_nmr_map()`
 
 [`plot_nmr_map()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_nmr_map.md)
 produces an interactive stacked plot of all picked peaks for a given
@@ -111,7 +117,7 @@ plot_nmr_map(example_31P, nucleus = "31P", interactive = FALSE)
 
 ------------------------------------------------------------------------
 
-## Accumulated pseudo-spectrum — `plot_all_density()`
+## Accumulated pseudo-spectrum - `plot_all_density()`
 
 [`plot_all_density()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_all_density.md)
 accumulates all peaks into a single pseudo-spectrum. Each picked peak
@@ -215,7 +221,7 @@ plot_all_density(example_31P,
 
 ------------------------------------------------------------------------
 
-## Statistical summary — `summarise_density()`
+## Statistical summary - `summarise_density()`
 
 [`summarise_density()`](https://vjgeiger.github.io/nmrSweeper/reference/summarise_density.md)
 returns a data frame summarising each peak cluster: how often it
@@ -226,18 +232,18 @@ last observed.
 
 tbl <- summarise_density(example_31P, nucleus = "31P", full = TRUE)
 tbl
-#>    centre n_peaks n_spectra n_researchers  freq date_first date_last
-#> 1  -3.220       5         5             1 0.333       <NA>      <NA>
-#> 2  18.000       4         4             1 0.267       <NA>      <NA>
-#> 3  42.200       4         4             2 0.267       <NA>      <NA>
-#> 4  -4.933       3         3             1 0.200       <NA>      <NA>
-#> 5  18.650       2         2             1 0.133       <NA>      <NA>
-#> 6  28.800       2         2             1 0.133       <NA>      <NA>
-#> 7  29.200       2         2             1 0.133       <NA>      <NA>
-#> 8  31.100       2         2             1 0.133       <NA>      <NA>
-#> 9  -1.800       1         1             1 0.067       <NA>      <NA>
-#> 10 19.300       1         1             1 0.067       <NA>      <NA>
-#> 11 28.300       1         1             1 0.067       <NA>      <NA>
+#>    centre n_peaks n_spectra n_researchers  freq date_first  date_last
+#> 1  -3.220       5         5             1 0.333 2023-01-17 2023-09-22
+#> 2  18.000       4         4             1 0.267 2021-02-08 2022-02-03
+#> 3  42.200       4         4             2 0.267 2021-02-08 2023-06-14
+#> 4  -4.933       3         3             1 0.200 2021-03-12 2021-06-18
+#> 5  18.650       2         2             1 0.133 2021-05-20 2022-02-03
+#> 6  28.800       2         2             1 0.133 2021-06-18 2021-09-22
+#> 7  29.200       2         2             1 0.133 2021-04-05 2022-01-10
+#> 8  31.100       2         2             1 0.133 2021-06-18 2021-09-22
+#> 9  -1.800       1         1             1 0.067 2023-04-05 2023-04-05
+#> 10 19.300       1         1             1 0.067 2021-08-11 2021-08-11
+#> 11 28.300       1         1             1 0.067 2021-03-12 2021-03-12
 #>    researchers                                                 files   flag
 #> 1           EF EF001.jdx, EF002.jdx, EF003.jdx, EF004.jdx, EF005.jdx   rare
 #> 2           CD            CD001.jdx, CD002.jdx, CD004.jdx, CD005.jdx   rare
@@ -274,7 +280,7 @@ black and white.
 
 ------------------------------------------------------------------------
 
-## Finding similar peaks — `find_similar_peaks()`
+## Finding similar peaks - `find_similar_peaks()`
 
 Once a suspicious peak has been identified,
 [`find_similar_peaks()`](https://vjgeiger.github.io/nmrSweeper/reference/find_similar_peaks.md)
@@ -284,15 +290,15 @@ shift:
 ``` r
 
 find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1)
-#>  researcher  filename shift delta solvent width   height
-#>          CD CD001.jdx  42.1   0.0     THF  0.20  8370858
-#>          EF EF001.jdx  42.0   0.1  CD2Cl2  0.22 11893826
-#>          CD CD002.jdx  42.3   0.2  CD2Cl2  0.21 13871144
-#>          EF EF004.jdx  42.4   0.3   CDCl3  0.19  9277885
+#>  researcher  filename       date shift delta solvent width   height
+#>          CD CD001.jdx 2021-02-08  42.1   0.0     THF  0.20  8370858
+#>          EF EF001.jdx 2023-01-17  42.0   0.1  CD2Cl2  0.22 11893826
+#>          CD CD002.jdx 2021-03-15  42.3   0.2  CD2Cl2  0.21 13871144
+#>          EF EF004.jdx 2023-06-14  42.4   0.3   CDCl3  0.19  9277885
 ```
 
 The output shows that researcher CD first observed this peak in February
-2021 and researcher EF encountered it again in January 2023 — two years
+2021 and researcher EF encountered it again in January 2023 - two years
 later. For ³¹P, 42 ppm is characteristic of triphenylphosphine oxide
 (OPPh₃), a common contaminant in phosphine chemistry arising from
 incomplete exclusion of oxygen during workup.
@@ -303,11 +309,11 @@ lab data.
 
 ------------------------------------------------------------------------
 
-## Bulk reporting — `plot_nmr_bulk()`
+## Bulk reporting - `plot_nmr_bulk()`
 
 [`plot_nmr_bulk()`](https://vjgeiger.github.io/nmrSweeper/reference/plot_nmr_bulk.md)
 generates one map and one density plot per nucleus found in the data and
-saves them to a folder — useful as a weekly lab report:
+saves them to a folder - useful as a broad sweep:
 
 ``` r
 
@@ -344,7 +350,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] nmrSweeper_0.1.0
+#> [1] nmrSweeper_0.2.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6       jsonlite_2.0.0     dplyr_1.2.1        compiler_4.5.3    

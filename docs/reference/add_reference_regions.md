@@ -34,15 +34,15 @@ add_reference_regions(
 
 - plot_lo:
 
-  Numeric. Lower ppm bound of the visible plot range.
+  Numeric. Lower ppm bound of the visible plot range. Default `-Inf`.
 
 - plot_hi:
 
-  Numeric. Upper ppm bound of the visible plot range.
+  Numeric. Upper ppm bound of the visible plot range. Default `Inf`.
 
 - fill_regions:
 
-  Logical. If TRUE (default), draw semi-transparent background fill
+  Logical. If TRUE (default), draws semi-transparent background fill
   bands behind the spectrum.
 
 - alpha:
@@ -60,8 +60,19 @@ add_reference_regions(
 
 - label_gap:
 
-  Gap between arrow line and label text. Default `0.03`.
+  Gap between arrow line and label text in intensity units. Default
+  `0.03`.
 
 ## Value
 
 The ggplot object with annotations added.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+data(example_31P)
+g <- plot_all_density(example_31P, nucleus = "31P")
+add_reference_regions(g, nucleus = "31P")
+} # }
+```
