@@ -13,9 +13,15 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [x] non-interactive and interactive plots
 - [x] introduce NMR solvents (filters, effects)
 - [x] include date extraction for all necessary functions 
+- [x] update the workflow svg
+
+---
+
+## v0.3.0
 - [ ] researcher from filename fall back extract from jdx
 - [ ] change the vignette: unstead of getting started: case study, add a gif in the readme
-- [ ] update the workflow file 
+- [ ] plot a timeline of aquired nmr for oversight of nmr measurements
+- [ ] reference data for solvents for 1H 13C
 
 ---
 
@@ -23,12 +29,9 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 **here realism stops and dreams begin** 
 
 - [ ] test on different jcamp/jdx files 
-- [ ] plot a timeline of aquired nmr for oversight of nmr measurements.
-- [ ] add density at the bottom of the plot
+- [ ] Trending identifier
 - [ ] optional data smoothing
-- [ ] principal nmr spectra? -> decomposition
 - [ ] flagging artifacts
-- [ ] reference data for solvents for 1H 13C
 - [ ] correlation plots for peaks
 - [ ] include optional preprocessing from the jcamp/jdx onwards
 - [ ] correlations of different heteronuecleii
@@ -37,8 +40,8 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [ ] deconvolution of multipletts
 - [ ] add optional summary statistics
 - [ ] reducing/merging of data with a lot of experimentalists
-- [ ] Trending identifier
-- [ ] find_similar_peaks() function: what is similar to this artifact
+
+
 ---
 
 ## Done

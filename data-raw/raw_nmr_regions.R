@@ -1,6 +1,6 @@
 # data-raw/raw_nmr_regions.R
 # Run this script to regenerate data/nmr_regions.rda after editing
-# inst/extdata/nmr_regions.csv
+# uses: inst/extdata/nmr_regions.csv
 #
 # Usage (from package root):
 #   source("data-raw/raw_nmr_regions.R")
@@ -11,7 +11,7 @@ nmr_regions <- read.csv(
   strip.white      = TRUE
 )
 
-# basic sanity checks
+# basic sanity check
 stopifnot(
   all(c("nucleus", "xmin", "xmax", "label", "colour") %in% names(nmr_regions)),
   all(nmr_regions$xmin < nmr_regions$xmax),

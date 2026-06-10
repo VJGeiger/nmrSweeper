@@ -1,12 +1,12 @@
 Package: nmrSweeper
 Title: Lab-Wide NMR Quality Control for Synthetic Chemistry Groups
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: 
     person("Valentin", "Geiger", , "geiger@westbor.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8794-2583"))
 Description: Reads picked peaks from exported JCAMP-DX files recursively
-    across a folder structure, aggregates them into a single data frame, and 
-    produces interactive stacked plots for visual quality control.
+    across a folder structure, aggregates them, and produces interactive 
+    stacked plots for visual quality control.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
