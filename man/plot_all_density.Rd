@@ -94,7 +94,7 @@ A ggplot or plotly object.
 }
 \description{
 Peaks are binned using hierarchical clustering on a pairwise distance
-matrix -- ensuring bin membership is order-independent. Each bin
+matrix - ensuring bin membership is order-independent. Each bin
 contributes a Gaussian spike weighted by its peak count. The accumulated
 curve is normalised to 1. The Gaussian accumulation is fully vectorised
 via \code{outer()}.

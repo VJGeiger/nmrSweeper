@@ -7,7 +7,8 @@
 \format{
 A data frame with 5 columns:
 \describe{
-\item{nucleus}{Nucleus label, e.g. \code{"11B"}, \code{"31P"}, \code{"13C"}.}
+\item{nucleus}{Nucleus label, e.g. \code{"11B"}, \code{"31P"},
+\code{"13C"}.}
 \item{xmin}{Lower bound of the shift window (ppm).}
 \item{xmax}{Upper bound of the shift window (ppm).}
 \item{label}{Human-readable functional group description.}
@@ -44,6 +45,7 @@ data(nmr_regions)
 nmr_regions[nmr_regions$nucleus == "11B", ]
 }
 \seealso{
-\code{\link{nmr_reference_regions}}, \code{\link{add_reference_regions}}
+\code{\link{nmr_reference_regions}},
+\code{\link{add_reference_regions}}
 }
 \keyword{datasets}

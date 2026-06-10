@@ -1,7 +1,8 @@
 # zzz.R
-# Internal shared helpers -- not exported
+# Internal shared helpers 
 
 # -- peak subsetting ----------------------------------------------------------
+# uses: plot_all_density.R, plot_nmr_map.R, summarise_density.R, find_similar_peaks.R
 
 .subset_nucleus <- function(nmr_data, nucleus) {
   sub <- nmr_data[nmr_data$nucleus == nucleus, ]
@@ -20,6 +21,7 @@
 }
 
 # -- range exclusion ----------------------------------------------------------
+# uses: plot_all_density.R, summarise_density.R
 
 .exclude_ranges <- function(sub, exclude_ranges) {
   if (is.null(exclude_ranges)) return(sub)
@@ -37,18 +39,8 @@
   sub
 }
 
-# -- exclude_ranges validation ------------------------------------------------
-
-.validate_exclude_ranges <- function(exclude_ranges) {
-  if (is.null(exclude_ranges)) return(invisible(NULL))
-  if (!is.list(exclude_ranges))
-    stop("`exclude_ranges` must be a list of two-element numeric vectors.")
-  bad <- !sapply(exclude_ranges, function(r) is.numeric(r) && length(r) == 2)
-  if (any(bad))
-    stop("`exclude_ranges` entries must each be two-element numeric vectors.")
-}
-
 # -- hierarchical clustering binning ------------------------------------------
+# uses: plot_all_density.R, summarise_density.R
 
 .bin_peaks <- function(sub, bin_width) {
   if (nrow(sub) > 1) {
@@ -64,10 +56,23 @@
 }
 
 # -- bandwidth selection ------------------------------------------------------
+# uses: plot_all_density.R
 
 .select_sigma <- function(sub, bw) {
   if (!is.null(bw)) return(bw)
   has_width <- "width" %in% names(sub) && any(!is.na(sub$width))
   if (has_width) return(stats::median(sub$width, na.rm = TRUE))
   max(0.9 * stats::sd(sub$shift) * nrow(sub)^(-1/5), 1e-4)
+}
+
+# -- basic df validation ------------------------------------------------------
+# uses: plot_all_density.R
+
+.validate_nmr_data <- function(nmr_data, required_cols) {
+  if (!is.data.frame(nmr_data))
+    stop("`nmr_data` must be a data frame.")
+  missing_cols <- setdiff(required_cols, names(nmr_data))
+  if (length(missing_cols) > 0)
+    stop(paste("Missing required columns:",
+               paste(missing_cols, collapse = ", ")))
 }

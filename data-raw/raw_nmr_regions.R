@@ -2,11 +2,11 @@
 # Run this script to regenerate data/nmr_regions.rda after editing
 # uses: inst/extdata/nmr_regions.csv
 #
-# Usage (from package root):
+# Usage:
 #   source("data-raw/raw_nmr_regions.R")
 
 nmr_regions <- read.csv(
-  "inst/extdata/nmr_regions.csv",
+  "inst/extdata/nmr_regions.csv", # contains reference values
   stringsAsFactors = FALSE,
   strip.white      = TRUE
 )
@@ -18,7 +18,7 @@ stopifnot(
   all(grepl("^#[0-9A-Fa-f]{6}$", nmr_regions$colour))
 )
 
-usethis::use_data(nmr_regions, overwrite = TRUE)
+save(nmr_regions, file = "data/nmr_regions.rda")
 
 message("nmr_regions saved to data/nmr_regions.rda")
 message("Nuclei available: ", paste(unique(nmr_regions$nucleus), collapse = ", "))

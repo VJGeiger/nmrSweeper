@@ -5,13 +5,31 @@
 
 #' Read a single MestReNova JDX file and extract picked peaks
 #'
-#' @param filepath Path to a .jdx or .jcamp file exported by MestReNova
-#' @return A data frame with columns: shift, height, width, nucleus, solvent,
-#'         date, filename, researcher. Returns NULL if no peak table is found
-#'         or the file cannot be parsed. The \code{date} column is of class
-#'         \code{Date}, parsed from the \code{##LONGDATE=} field if present,
-#'         otherwise \code{NA}.
+#' Reads a single JCAMP-DX file as exported by MestReNova and extracts the
+#' picked peak table. Nucleus, solvent, and acquisition date are parsed
+#' automatically from the file header.
+#'
+#' @param filepath Character string. Path to a \code{.jdx}, \code{.jcamp},
+#'   or \code{.dx} file exported by MestReNova.
+#' @return A data frame with columns \code{shift}, \code{height},
+#'   \code{width}, \code{nucleus}, \code{solvent}, \code{date},
+#'   \code{filename}, \code{researcher}. Returns \code{NULL} if no peak
+#'   table is found or the file cannot be parsed. The \code{date} column is
+#'   of class \code{Date}, parsed from the \code{##LONGDATE=} field if
+#'   present, otherwise \code{NA}.
+#' @seealso \code{\link{read_nmr_folder}}
 #' @export
+#' @examples
+#' \dontrun{
+#' # read a single JDX file
+#' df <- read_mestreanova_jdx("path/to/AB001.1.fid.jdx")
+#' head(df)
+#' }
+#'
+#' # using the built-in example data
+#' f <- system.file("example_data", "AB", "AB001.1.fid.jdx",
+#'                  package = "nmrSweeper")
+#' if (nzchar(f)) read_mestreanova_jdx(f)
 read_mestreanova_jdx <- function(filepath) {
 
   # -- input validation -------------------------------------------------------
@@ -165,14 +183,33 @@ read_mestreanova_jdx <- function(filepath) {
 #' Note: if two files in different subfolders share the same filename,
 #' the cache tracks them by their full path so they are distinguished correctly.
 #'
-#' @param folder Path to the root folder to search.
-#' @param cache  Optional path to an \code{.rda} file for caching parsed
-#'               results, e.g. \code{"nmr_cache.rda"}. If the file exists,
-#'               only new files are parsed and appended to the cache. If
-#'               \code{NULL} (default), no caching is used.
-#' @return A data frame combining all parsed peak tables. Files with no
-#'         peaks or parse errors are skipped with a warning.
+#' @param folder Character string. Path to the root folder to search.
+#' @param cache  Character string or \code{NULL}. Optional path to an
+#'   \code{.rda} file for caching parsed results,
+#'   e.g. \code{"nmr_cache.rda"}. If the file exists, only new files are
+#'   parsed and appended to the cache. If \code{NULL} (default), no caching
+#'   is used.
+#' @return A data frame combining all parsed peak tables with columns
+#'   \code{shift}, \code{height}, \code{width}, \code{nucleus},
+#'   \code{solvent}, \code{date}, \code{filename}, \code{researcher}.
+#'   Files with no peaks or parse errors are skipped with a warning.
+#' @seealso \code{\link{read_mestreanova_jdx}}
 #' @export
+#' @examples
+#' \dontrun{
+#' # basic usage
+#' nmr_data <- read_nmr_folder("path/to/NMR/")
+#'
+#' # with caching -- only new files parsed on subsequent calls
+#' nmr_data <- read_nmr_folder("path/to/NMR/", cache = "nmr_cache.rda")
+#' }
+#'
+#' # using the built-in example data
+#' example_folder <- system.file("example_data", package = "nmrSweeper")
+#' if (nzchar(example_folder)) {
+#'   nmr_data <- read_nmr_folder(example_folder)
+#'   str(nmr_data)
+#' }
 read_nmr_folder <- function(folder, cache = NULL) {
 
   if (!is.character(folder) || length(folder) != 1)

@@ -7,15 +7,34 @@
 read_mestreanova_jdx(filepath)
 }
 \arguments{
-\item{filepath}{Path to a .jdx or .jcamp file exported by MestReNova}
+\item{filepath}{Character string. Path to a \code{.jdx}, \code{.jcamp},
+or \code{.dx} file exported by MestReNova.}
 }
 \value{
-A data frame with columns: shift, height, width, nucleus, solvent,
-date, filename, researcher. Returns NULL if no peak table is found
-or the file cannot be parsed. The \code{date} column is of class
-\code{Date}, parsed from the \code{##LONGDATE=} field if present,
-otherwise \code{NA}.
+A data frame with columns \code{shift}, \code{height},
+\code{width}, \code{nucleus}, \code{solvent}, \code{date},
+\code{filename}, \code{researcher}. Returns \code{NULL} if no peak
+table is found or the file cannot be parsed. The \code{date} column is
+of class \code{Date}, parsed from the \code{##LONGDATE=} field if
+present, otherwise \code{NA}.
 }
 \description{
-Read a single MestReNova JDX file and extract picked peaks
+Reads a single JCAMP-DX file as exported by MestReNova and extracts the
+picked peak table. Nucleus, solvent, and acquisition date are parsed
+automatically from the file header.
+}
+\examples{
+\dontrun{
+# read a single JDX file
+df <- read_mestreanova_jdx("path/to/AB001.1.fid.jdx")
+head(df)
+}
+
+# using the built-in example data
+f <- system.file("example_data", "AB", "AB001.1.fid.jdx",
+                 package = "nmrSweeper")
+if (nzchar(f)) read_mestreanova_jdx(f)
+}
+\seealso{
+\code{\link{read_nmr_folder}}
 }

@@ -24,14 +24,7 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
                          show_legend  = NULL) {
 
   # -- input validation -------------------------------------------------------
-  if (!is.data.frame(nmr_data))
-    stop("`nmr_data` must be a data frame.")
-
-  required_cols <- c("shift", "nucleus", "filename", "researcher", "solvent")
-  missing_cols  <- setdiff(required_cols, names(nmr_data))
-  if (length(missing_cols) > 0)
-    stop(paste("Missing required columns:",
-               paste(missing_cols, collapse = ", ")))
+  .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher", "solvent"))
 
   if (!is.character(nucleus) || length(nucleus) != 1)
     stop("`nucleus` must be a single character string.")
@@ -43,6 +36,7 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
     stop("`ppm_max` must be a single numeric value or NULL.")
 
   # -- subset -----------------------------------------------------------------
+  # from all given nmrs select the ones from the target nucleus, e.g. 11B
   nmr_sub <- nmr_data[nmr_data$nucleus == nucleus, ]
 
   if (nrow(nmr_sub) == 0)
@@ -54,6 +48,7 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
     warning("NA values in shift column will be omitted from plot.")
 
   # -- axis limits ------------------------------------------------------------
+  # selected wide for heteroNMRs, needs adaption at some point
   if (is.null(ppm_min)) ppm_min <- max(nmr_sub$shift, na.rm = TRUE) + 10
   if (is.null(ppm_max)) ppm_max <- min(nmr_sub$shift, na.rm = TRUE) - 10
 
@@ -70,12 +65,12 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
     )
   )) +
     ggplot2::geom_point(size = 2.5, alpha = 0.85) +
-    ggplot2::scale_x_reverse(limits = c(ppm_min, ppm_max)) +
+    ggplot2::scale_x_reverse(limits = c(ppm_min, ppm_max)) + # as usual for nmrs
     ggplot2::labs(
       x      = paste0(nucleus, " Chemical Shift [ppm]"),
       y      = NULL,
       colour = "Researcher",
-      title  = paste0(nucleus, " NMR - all spectra")
+      title  = paste0(nucleus, " NMR map")
     ) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(
@@ -85,7 +80,8 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
       panel.grid.major.y = ggplot2::element_blank(),
       legend.position    = if (isTRUE(show_legend) || (is.null(show_legend) && !interactive)) "right" else "none"
     )
-
+  
+  # added interactivity
   if (interactive) {
     return(plotly::ggplotly(g, tooltip = "text"))
   }

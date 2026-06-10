@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_summarise_density.R
 \name{plot_summarise_density}
 \alias{plot_summarise_density}
-\title{Plot a scatter chart of peak clusters by chemical shift and frequency}
+\title{Plot a scatter plot of peak clusters by chemical shift and frequency}
 \usage{
 plot_summarise_density(
   summary_df,
@@ -40,9 +40,8 @@ A ggplot or plotly object.
 }
 \description{
 Takes the output of \code{\link{summarise_density}} and draws a scatter
-plot with chemical shift on the x axis (NMR convention: high ppm left)
-and either frequency or rarity score on the y axis. Points are coloured
-by flag (common, rare, unique).
+plot with chemical shift on the ordinate and either frequency or rarity score
+on the y axis. Points are colored by flag (common, rare, unique).
 }
 \details{
 By default uses a reciprocal y axis (1 / frequency) so rare peaks float

@@ -3,11 +3,10 @@
 #' Summarise recurring and unusual peaks across all spectra
 #'
 #' Peaks that are close together in ppm (within \code{bin_width}) are
-#' grouped into one peak cluster -- they are assumed to represent the same
+#' grouped into one peak cluster - they are assumed to represent the same
 #' chemical shift appearing across multiple spectra. Each cluster is then
 #' characterised by how often it appears across all spectra: a cluster
-#' present in most spectra is likely a genuine product or known impurity;
-#' one appearing in only one or two spectra is worth investigating.
+#' present in most spectra is likely a genuine product or known impurity.
 #'
 #' By default only unusual clusters are returned (rare and unique). Set
 #' \code{full = TRUE} to see all clusters including common ones.
@@ -62,12 +61,8 @@ summarise_density <- function(nmr_data,
                               thresh_rare    = 0.2) {
 
   # -- input validation -------------------------------------------------------
-  if (!is.data.frame(nmr_data))
-    stop("`nmr_data` must be a data frame.")
-  required_cols <- c("shift", "nucleus", "filename", "researcher")
-  missing_cols  <- setdiff(required_cols, names(nmr_data))
-  if (length(missing_cols) > 0)
-    stop(paste("Missing required columns:", paste(missing_cols, collapse = ", ")))
+  .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
+  
   if (!is.character(nucleus) || length(nucleus) != 1)
     stop("`nucleus` must be a single character string.")
   if (!is.numeric(bin_width) || bin_width <= 0)

@@ -1,11 +1,10 @@
 # find_similar_peaks.R
 
-#' Find peaks across all spectra near a given chemical shift
+#' Find peaks across all spectra near a given chemical shift and tolerance
 #'
 #' Searches the dataset for all picked peaks within \code{tolerance} ppm of
 #' a query shift. Returns a data frame of matching peaks sorted by distance
-#' from the query, making it easy to see who observed a peak near a given
-#' position and in which spectra.
+#' from the query.
 #'
 #' @param nmr_data  A data frame from \code{\link{read_nmr_folder}}.
 #' @param nucleus   Character string selecting nucleus, e.g. \code{"31P"}.
@@ -32,12 +31,8 @@ find_similar_peaks <- function(nmr_data,
                                silent    = FALSE) {
 
   # -- input validation -------------------------------------------------------
-  if (!is.data.frame(nmr_data))
-    stop("`nmr_data` must be a data frame.")
-  required_cols <- c("shift", "nucleus", "filename", "researcher")
-  missing_cols  <- setdiff(required_cols, names(nmr_data))
-  if (length(missing_cols) > 0)
-    stop(paste("Missing required columns:", paste(missing_cols, collapse = ", ")))
+  .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
+  
   if (!is.character(nucleus) || length(nucleus) != 1)
     stop("`nucleus` must be a single character string.")
   if (!is.numeric(shift) || length(shift) != 1 || !is.finite(shift))

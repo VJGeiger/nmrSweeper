@@ -1,11 +1,10 @@
 # plot_summarise_density.R
 
-#' Plot a scatter chart of peak clusters by chemical shift and frequency
+#' Plot a scatter plot of peak clusters by chemical shift and frequency
 #'
 #' Takes the output of \code{\link{summarise_density}} and draws a scatter
-#' plot with chemical shift on the x axis (NMR convention: high ppm left)
-#' and either frequency or rarity score on the y axis. Points are coloured
-#' by flag (common, rare, unique).
+#' plot with chemical shift on the ordinate and either frequency or rarity score 
+#' on the y axis. Points are colored by flag (common, rare, unique).
 #'
 #' By default uses a reciprocal y axis (1 / frequency) so rare peaks float
 #' to the top where the eye goes first. A log scale is applied to prevent
@@ -47,13 +46,7 @@ plot_summarise_density <- function(summary_df,
                                    interactive = FALSE) {
 
   # -- input validation -------------------------------------------------------
-  if (!is.data.frame(summary_df))
-    stop("`summary_df` must be a data frame from summarise_density().")
-  required_cols <- c("centre", "freq", "flag", "n_spectra", "researchers")
-  missing_cols  <- setdiff(required_cols, names(summary_df))
-  if (length(missing_cols) > 0)
-    stop(paste("Missing columns:", paste(missing_cols, collapse = ", "),
-               "\n-- run summarise_density() with full = TRUE first."))
+  .validate_nmr_data(summary_df, c("centre", "freq", "flag", "n_spectra", "researchers"))
   if (!is.numeric(min_freq) || min_freq < 0 || min_freq > 1)
     stop("`min_freq` must be a number between 0 and 1.")
 

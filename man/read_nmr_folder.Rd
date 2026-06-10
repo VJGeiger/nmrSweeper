@@ -7,16 +7,19 @@
 read_nmr_folder(folder, cache = NULL)
 }
 \arguments{
-\item{folder}{Path to the root folder to search.}
+\item{folder}{Character string. Path to the root folder to search.}
 
-\item{cache}{Optional path to an \code{.rda} file for caching parsed
-results, e.g. \code{"nmr_cache.rda"}. If the file exists,
-only new files are parsed and appended to the cache. If
-\code{NULL} (default), no caching is used.}
+\item{cache}{Character string or \code{NULL}. Optional path to an
+\code{.rda} file for caching parsed results,
+e.g. \code{"nmr_cache.rda"}. If the file exists, only new files are
+parsed and appended to the cache. If \code{NULL} (default), no caching
+is used.}
 }
 \value{
-A data frame combining all parsed peak tables. Files with no
-peaks or parse errors are skipped with a warning.
+A data frame combining all parsed peak tables with columns
+\code{shift}, \code{height}, \code{width}, \code{nucleus},
+\code{solvent}, \code{date}, \code{filename}, \code{researcher}.
+Files with no peaks or parse errors are skipped with a warning.
 }
 \description{
 Searches a folder and all subfolders for .jdx and .jcamp files,
@@ -31,4 +34,23 @@ folder structures.
 
 Note: if two files in different subfolders share the same filename,
 the cache tracks them by their full path so they are distinguished correctly.
+}
+\examples{
+\dontrun{
+# basic usage
+nmr_data <- read_nmr_folder("path/to/NMR/")
+
+# with caching -- only new files parsed on subsequent calls
+nmr_data <- read_nmr_folder("path/to/NMR/", cache = "nmr_cache.rda")
+}
+
+# using the built-in example data
+example_folder <- system.file("example_data", package = "nmrSweeper")
+if (nzchar(example_folder)) {
+  nmr_data <- read_nmr_folder(example_folder)
+  str(nmr_data)
+}
+}
+\seealso{
+\code{\link{read_mestreanova_jdx}}
 }

@@ -11,8 +11,9 @@ nmr_reference_regions(nucleus)
 \code{"13C"}.}
 }
 \value{
-A data frame with columns \code{xmin}, \code{xmax}, \code{label},
-\code{colour}, or an informative error if the nucleus is not found.
+A data frame with columns \code{nucleus}, \code{xmin}, \code{xmax},
+\code{label}, \code{colour}, or an informative error if the nucleus is
+not found.
 }
 \description{
 Filters \code{\link{nmr_regions}} for the requested nucleus.

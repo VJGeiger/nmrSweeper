@@ -3,7 +3,7 @@
 #' Plot an accumulated pseudo-spectrum across all spectra
 #'
 #' Peaks are binned using hierarchical clustering on a pairwise distance
-#' matrix -- ensuring bin membership is order-independent. Each bin
+#' matrix - ensuring bin membership is order-independent. Each bin
 #' contributes a Gaussian spike weighted by its peak count. The accumulated
 #' curve is normalised to 1. The Gaussian accumulation is fully vectorised
 #' via \code{outer()}.
@@ -79,12 +79,7 @@ plot_all_density <- function(nmr_data,
                              interactive    = FALSE) {
   
   # -- input validation -------------------------------------------------------
-  if (!is.data.frame(nmr_data))
-    stop("`nmr_data` must be a data frame.")
-  required_cols <- c("shift", "nucleus", "filename")
-  missing_cols  <- setdiff(required_cols, names(nmr_data))
-  if (length(missing_cols) > 0)
-    stop(paste("Missing required columns:", paste(missing_cols, collapse = ", ")))
+  .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename"))
   if (!is.character(nucleus) || length(nucleus) != 1)
     stop("`nucleus` must be a single character string.")
   if (!is.numeric(bin_width) || bin_width <= 0)
@@ -93,7 +88,9 @@ plot_all_density <- function(nmr_data,
     stop("`bw` must be a positive number or NULL.")
   if (!is.numeric(label_peaks) || length(label_peaks) != 1 || label_peaks < 0)
     stop("`label_peaks` must be a single non-negative integer.")
+  
   label_peaks <- as.integer(label_peaks)
+  
   if (!is.numeric(lw_range) || length(lw_range) != 2 || any(lw_range <= 0))
     stop("`lw_range` must be a two-element positive numeric vector.")
   if (!is.character(colour) || length(colour) != 1 ||

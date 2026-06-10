@@ -2,7 +2,7 @@
 % Please edit documentation in R/find_similar_peaks.R
 \name{find_similar_peaks}
 \alias{find_similar_peaks}
-\title{Find peaks across all spectra near a given chemical shift}
+\title{Find peaks across all spectra near a given chemical shift and tolerance}
 \usage{
 find_similar_peaks(nmr_data, nucleus, shift, tolerance = 0.5, silent = FALSE)
 }
@@ -29,8 +29,7 @@ matches are found.
 \description{
 Searches the dataset for all picked peaks within \code{tolerance} ppm of
 a query shift. Returns a data frame of matching peaks sorted by distance
-from the query, making it easy to see who observed a peak near a given
-position and in which spectra.
+from the query.
 }
 \examples{
 data(example_31P)

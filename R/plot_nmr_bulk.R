@@ -1,12 +1,10 @@
 # plot_nmr_bulk.R
 
-#' Generate overview plots for all nuclei in a dataset
+#' Generate overview plots for all nuclei in a given high-level folder
 #'
 #' Given a parsed \code{nmr_data} data frame, automatically detects all
 #' nuclei present and saves one \code{\link{plot_nmr_map}} and one
 #' \code{\link{plot_all_density}} per nucleus to \code{output_dir}.
-#' Useful as a Monday morning function -- run it on the weekend's data
-#' and get a folder of up-to-date plots.
 #'
 #' @param nmr_data   A data frame from \code{\link{read_nmr_folder}}.
 #' @param output_dir Path to the directory where plots will be saved.
@@ -41,12 +39,7 @@ plot_nmr_bulk <- function(nmr_data,
                           ...) {
 
   # -- input validation -------------------------------------------------------
-  if (!is.data.frame(nmr_data))
-    stop("`nmr_data` must be a data frame.")
-  required_cols <- c("shift", "nucleus", "filename", "researcher")
-  missing_cols  <- setdiff(required_cols, names(nmr_data))
-  if (length(missing_cols) > 0)
-    stop(paste("Missing required columns:", paste(missing_cols, collapse = ", ")))
+  .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
 
   format <- match.arg(format)
 
@@ -55,6 +48,8 @@ plot_nmr_bulk <- function(nmr_data,
   if (!is.numeric(dpi)    || dpi    <= 0) stop("`dpi` must be positive.")
 
   # -- resolve nuclei ---------------------------------------------------------
+  # to find all kinds of peaks and create one map&density PER peak
+  
   available <- unique(nmr_data$nucleus)
   available <- available[!is.na(available)]
 
@@ -97,7 +92,7 @@ plot_nmr_bulk <- function(nmr_data,
                                  selfcontained = TRUE)
           map_file <- sub(paste0("\\.", format, "$"), ".html", map_file)
         } else {
-          warning("htmlwidgets not installed -- skipping interactive map for ",
+          warning("htmlwidgets not installed - skipping interactive map for ",
                   nuc, ". Install htmlwidgets to save interactive plots.")
           map_file <- NULL
         }

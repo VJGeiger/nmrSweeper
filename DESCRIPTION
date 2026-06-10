@@ -12,12 +12,12 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
     ggplot2,
-    plotly,
-    utils	
+    plotly	
 Suggests:
-    stringr,
+    htmlwidgets,
     knitr,
-    rmarkdown
+    rmarkdown,
+    testthat
 VignetteBuilder: knitr
 URL: https://vjgeiger.github.io/nmrSweeper/, https://github.com/VJGeiger/nmrSweeper
 BugReports: https://github.com/VJGeiger/nmrSweeper/issues

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_nmr_bulk.R
 \name{plot_nmr_bulk}
 \alias{plot_nmr_bulk}
-\title{Generate overview plots for all nuclei in a dataset}
+\title{Generate overview plots for all nuclei in a given high-level folder}
 \usage{
 plot_nmr_bulk(
   nmr_data,
@@ -46,8 +46,6 @@ Invisibly returns a character vector of saved file paths.
 Given a parsed \code{nmr_data} data frame, automatically detects all
 nuclei present and saves one \code{\link{plot_nmr_map}} and one
 \code{\link{plot_all_density}} per nucleus to \code{output_dir}.
-Useful as a Monday morning function -- run it on the weekend's data
-and get a folder of up-to-date plots.
 }
 \examples{
 \dontrun{

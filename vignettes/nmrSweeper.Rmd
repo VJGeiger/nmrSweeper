@@ -21,33 +21,39 @@ library(nmrSweeper)
 
 ## The problem
 
-In a busy synthetic chemistry lab, spectra are checked individually —
-one researcher, one reaction, one file at a time. This works for routine
+In a busy synthetic chemistry lab, spectra are checked individually -
+one researcher, one reaction or even one file at a time. This works for routine
 verification, but it misses patterns that only become visible when data
 is viewed collectively.
 
-Consider a peak at an unusual chemical shift. Seen once, it might be
-dismissed as an artefact, an impurity, or simply left unassigned. Seen
+There are two points to address: 
+
+1. Consider a peak at an unusual chemical shift. Seen once, it might be
+dismissed as an artifact, an impurity, or simply left unassigned. Seen
 across three independent reactions from two different researchers, it
 becomes a hypothesis. Seen across ten reactions, it becomes an assignment.
 
+2. If a researcher leaves the group a big chuck of that knowledge also leaves 
+the group. If projects are picked up again or old knowledge is required the 
+process can becomes tedious for new research to prosper.
+
 nmrSweeper aggregates picked peaks lab-wide so these patterns emerge
-automatically — even if the researcher who first saw the peak has long
+automatically - even if the researcher who first saw the peak has long
 since graduated.
 
 ---
 
 ## Workflow
-
-
-![nmrSweeper workflow](../man/figures/workflow.svg)
+<p align="center">
+  <img src="../man/figures/workflow.svg" alt="nmrSweeper workflow" width="80%"/>
+</p>
 
 
 ---
 
 ## Reading data
 
-Organise your JDX files with one subfolder per researcher:
+Best organise your JDX files with one subfolder per researcher:
 
 ```
 NMR/
@@ -85,7 +91,7 @@ str(example_31P)
 
 ---
 
-## Interactive peak map — `plot_nmr_map()`
+## Interactive peak map - `plot_nmr_map()`
 
 `plot_nmr_map()` produces an interactive stacked plot of all picked peaks
 for a given nucleus. Each row is one spectrum, coloured by researcher.
@@ -115,7 +121,7 @@ plot_nmr_map(example_31P, nucleus = "31P", interactive = FALSE)
 
 ---
 
-## Accumulated pseudo-spectrum — `plot_all_density()`
+## Accumulated pseudo-spectrum - `plot_all_density()`
 
 `plot_all_density()` accumulates all peaks into a single pseudo-spectrum.
 Each picked peak contributes a Gaussian spike. Peaks within `bin_width` ppm
@@ -201,7 +207,7 @@ plot_all_density(example_31P,
 
 ---
 
-## Statistical summary — `summarise_density()`
+## Statistical summary - `summarise_density()`
 
 `summarise_density()` returns a data frame summarising each peak cluster:
 how often it appears, across which researchers and files, and when it was
@@ -231,7 +237,7 @@ black and white.
 
 ---
 
-## Finding similar peaks — `find_similar_peaks()`
+## Finding similar peaks - `find_similar_peaks()`
 
 Once a suspicious peak has been identified, `find_similar_peaks()` searches
 the entire dataset for spectra containing a peak near a given shift:
@@ -241,7 +247,7 @@ find_similar_peaks(example_31P, nucleus = "31P", shift = 42.1)
 ```
 
 The output shows that researcher CD first observed this peak in February
-2021 and researcher EF encountered it again in January 2023 — two years
+2021 and researcher EF encountered it again in January 2023 - two years
 later. For ^31^P, 42 ppm is characteristic of triphenylphosphine oxide
 (OPPh~3~), a common contaminant in phosphine chemistry arising from
 incomplete exclusion of oxygen during workup.
@@ -252,10 +258,10 @@ lab data.
 
 ---
 
-## Bulk reporting — `plot_nmr_bulk()`
+## Bulk reporting - `plot_nmr_bulk()`
 
 `plot_nmr_bulk()` generates one map and one density plot per nucleus found
-in the data and saves them to a folder — useful as a weekly lab report:
+in the data and saves them to a folder - useful as a broad sweep:
 
 ```{r bulk, eval = FALSE}
 nmr_data <- read_nmr_folder("path/to/NMR/", cache = "nmr_cache.rda")
