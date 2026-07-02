@@ -15,6 +15,10 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [x] include date extraction for all necessary functions 
 - [x] update the workflow svg
 
+### v0.2.1 - bug fixes
+- [ ] for too many datapoints in the bulk map conversion, omit the legend for the plots
+- [ ] maybe: test on all SOC data
+
 ---
 
 ## v0.3.0
@@ -41,6 +45,8 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [ ] deconvolution of multipletts
 - [ ] add optional summary statistics
 - [ ] reducing/merging of data with a lot of experimentalists
+- [ ] check if this can be applied to time resolved data
+- [ ] add functions for long (time) distance trend recognition (degradation of a series of experiments, ...)
 
 
 ---
