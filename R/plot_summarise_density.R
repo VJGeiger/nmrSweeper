@@ -74,7 +74,20 @@ plot_summarise_density <- function(summary_df,
   }
 
   df$freq_pct <- sprintf("%.0f%%", df$freq * 100)
-
+  wrap <- function(x) vapply(x, function(s) paste(strwrap(s, 50), collapse = "\n"), "")
+  df$res_wrap <- wrap(df$researchers)
+  if ("files" %in% names(df)) {
+    # drop the prefix/suffix shared by all file names, keep what differs
+    f      <- strsplit(df$files, ", ", fixed = TRUE)
+    all_f  <- unique(unlist(f))
+    common <- function(x) { x <- strsplit(x, ""); n <- 0L
+    while (n < min(lengths(x)) && length(unique(vapply(x, `[`, "", n + 1L))) == 1L) n <- n + 1L
+    n }
+    pre <- if (length(all_f) > 1) common(all_f) else 0L
+    suf <- if (length(all_f) > 1) common(vapply(strsplit(all_f, ""), function(z) paste(rev(z), collapse = ""), "")) else 0L
+    short <- function(z) substr(z, pre + 1L, pmax(nchar(z) - suf, pre + 1L))
+    df$files_wrap <- wrap(vapply(f, function(z) paste(short(z), collapse = ", "), ""))
+  } else df$files_wrap <- ""
   # -- colours ----------------------------------------------------------------
   colours <- c(
     "common" = "#2d6a4f",
@@ -92,7 +105,8 @@ plot_summarise_density <- function(summary_df,
       text  = paste0(round(centre, 2), " ppm",
                      "\nFrequency: ", freq_pct,
                      "\nSpectra: ", n_spectra,
-                     "\nResearchers: ", researchers)
+                     "\nResearchers:\n", res_wrap,
+                     "\nExperiments:\n", files_wrap)
     )
   ) +
     ggplot2::geom_point(size = 3, alpha = 0.85) +

@@ -3,6 +3,7 @@
 export(add_reference_regions)
 export(find_similar_peaks)
 export(nmr_reference_regions)
+export(peak_experiments)
 export(plot_all_density)
 export(plot_nmr_bulk)
 export(plot_nmr_map)
