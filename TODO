@@ -18,6 +18,7 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 ### v0.2.1 - bug fixes
 - [ ] for too many datapoints in the bulk map conversion, omit the legend for the plots
 - [ ] maybe: test on all SOC data
+- [ } shift snity check, get rid of the ahrd coded 300 ppm
 
 ---
 
