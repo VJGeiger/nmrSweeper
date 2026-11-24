@@ -1,6 +1,26 @@
 # zzz.R
 # Internal shared helpers 
 
+# -- flag colours -------------------------------------------------------------
+# one place for the colours of the common / rare / unique flags, used by
+# plot_summarise_density(), plot_cooccurrence() and plot_cooccurrence_heatmap().
+# Override per session with e.g.
+#   options(nmrSweeper.flag_colours = c(rare = "#e67e22", unique = "#8e44ad"))
+
+.flag_colours <- function() {
+  cols <- c(common = "#7f8c8d", rare = "#f1c40f", unique = "#c0392b")
+  user <- getOption("nmrSweeper.flag_colours")
+  if (!is.null(user)) {
+    bad <- setdiff(names(user), names(cols))
+    if (length(bad) > 0 || is.null(names(user)))
+      warning("`nmrSweeper.flag_colours` must be a named vector with names ",
+              "from: common, rare, unique.")
+    ok <- intersect(names(user), names(cols))
+    cols[ok] <- user[ok]
+  }
+  cols
+}
+
 # -- peak subsetting ----------------------------------------------------------
 # uses: plot_all_density.R, plot_nmr_map.R, summarise_density.R, find_similar_peaks.R
 

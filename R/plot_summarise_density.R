@@ -89,12 +89,7 @@ plot_summarise_density <- function(summary_df,
     df$files_wrap <- wrap(vapply(f, function(z) paste(short(z), collapse = ", "), ""))
   } else df$files_wrap <- ""
   # -- colours ----------------------------------------------------------------
-  colours <- c(
-    "common" = "#2d6a4f",
-    "rare"   = "#e0a020",
-    "unique" = "#c0392b"
-  )
-
+  colours <- .flag_colours()
   # -- plot -------------------------------------------------------------------
   g <- ggplot2::ggplot(df,
     ggplot2::aes(

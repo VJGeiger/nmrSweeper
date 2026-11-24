@@ -1,0 +1,160 @@
+#' Arc diagram of peaks that appear together
+#'
+#' Peaks are clustered across spectra (as in \code{\link{summarise_density}})
+#' and placed on the chemical shift axis. An arc joins two clusters that occur
+#' in the same spectrum; arc thickness is the number of shared spectra.
+#' Arcs are coloured by the rarer of their two ends: red for \code{"rare"},
+#' yellow for \code{"unique"} clusters, grey otherwise.
+#'
+#' A spectrum is identified by researcher + file name.
+#'
+#' @param nmr_data A data frame from \code{\link{read_nmr_folder}}.
+#' @param nucleus Character, e.g. \code{"31P"}.
+#' @param bin_width Clustering height in ppm.
+#' @param thresh_common,thresh_rare Frequency thresholds for the flags, as in
+#'   \code{summarise_density}.
+#' @param min_shared Minimum shared spectra to draw an arc.
+#' @param spectrum Logical. Draw the accumulated pseudo-spectrum (as in
+#'   \code{\link{plot_all_density}}) behind the arcs. Default TRUE.
+#' @param bw Gaussian width of the pseudo-spectrum in ppm; NULL (default)
+#'   selects it automatically.
+#' @param log_size Logical. If FALSE (default), node area is proportional to
+#'   the number of spectra, relative to the cluster with the most spectra
+#'   (which gets the maximum size). If TRUE, node area follows log10 of the
+#'   number of spectra, which compresses large differences (useful for large
+#'   data sets).
+#' @param exclude_ranges Optional list of ppm ranges to drop.
+#' @param interactive Logical. Return a plotly plot (hover on the nodes shows
+#'   spectra, researchers and experiments).
+#' @param tooltip_researchers,tooltip_files Logical. Add the names of the
+#'   researchers / the file names (experiments) to the hover text of the nodes.
+#'   Both are FALSE by default because for frequent peaks the lists get very
+#'   long; the tooltip then shows only the counts.
+#' @return A ggplot or plotly object.
+#' @export
+plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
+                              thresh_common = 0.5, thresh_rare = 0.2,
+                              min_shared = 2, spectrum = TRUE, bw = NULL,
+                              log_size = FALSE, exclude_ranges = NULL, interactive = FALSE,
+                              tooltip_researchers = FALSE, tooltip_files = FALSE) {
+  .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
+  sub <- .subset_nucleus(nmr_data, nucleus)
+  sub <- .exclude_ranges(sub, exclude_ranges)
+  sub$spectrum <- paste(sub$researcher, sub$filename, sep = "/")
+  sub$cluster  <- .bin_peaks(sub, bin_width)$labels
+  
+  specs <- unique(sub$spectrum)
+  cl    <- sort(unique(sub$cluster))
+  M  <- matrix(vapply(cl, function(k) as.numeric(specs %in% sub$spectrum[sub$cluster == k]),
+                      numeric(length(specs))), nrow = length(specs))
+  co <- crossprod(M); diag(co) <- 0
+  
+  df <- data.frame(centre = vapply(cl, function(k) mean(sub$shift[sub$cluster == k]), 0),
+                   n_spectra = colSums(M))
+  df$n_peaks <- tabulate(match(sub$cluster, cl), length(cl))
+  df$freq <- df$n_spectra / length(specs)
+  df$flag <- ifelse(df$freq >= thresh_common, "common",
+                    ifelse(df$freq <= thresh_rare, "unique", "rare"))
+  info <- function(k, col) sort(unique(sub[[col]][sub$cluster == k]))
+  df$text <- vapply(seq_along(cl), function(i) {
+    res <- info(cl[i], "researcher"); fil <- info(cl[i], "filename")
+    paste0(round(df$centre[i], 2), " ppm (", df$flag[i], ")",
+           "\nSpectra: ", df$n_spectra[i], " (", sprintf("%.0f%%", df$freq[i] * 100), ")",
+           "\nResearchers: ", length(res),
+           if (tooltip_researchers)
+             paste0(" - ", paste(strwrap(paste(res, collapse = ", "), 50), collapse = "\n")),
+           if (tooltip_files)
+             paste0("\nExperiments:\n", paste(strwrap(paste(fil, collapse = ", "), 50), collapse = "\n")))
+  }, "")
+  
+  # arcs: half ellipses on the ppm axis
+  idx <- which(co >= min_shared & upper.tri(co), arr.ind = TRUE)
+  t   <- seq(0, pi, length.out = 40)
+  arcs <- do.call(rbind, lapply(seq_len(nrow(idx)), function(r) {
+    a <- idx[r, 1]; b <- idx[r, 2]
+    x1 <- df$centre[a]; x2 <- df$centre[b]
+    rarer <- if (df$n_spectra[a] <= df$n_spectra[b]) a else b
+    data.frame(id = r, x = (x1 + x2) / 2 + (x2 - x1) / 2 * cos(t),
+               y = abs(x2 - x1) / 2 * sin(t), n = co[a, b],
+               flag = df$flag[rarer],
+               text = paste0(round(x1, 2), " ppm + ", round(x2, 2), " ppm\nShared spectra: ", co[a, b]))
+  }))
+  
+  if (!is.null(arcs)) arcs$y <- arcs$y / max(arcs$y) * 0.95   # arc height on a 0..1 scale
+  
+  # pseudo-spectrum: Gaussians at the cluster centres, weighted by peak count
+  if (spectrum) {
+    sigma <- .select_sigma(sub, bw)
+    grid  <- seq(min(df$centre) - 5 * sigma - 2, max(df$centre) + 5 * sigma + 2, length.out = 4000)
+    acc   <- as.vector(outer(grid, df$centre, function(x, mu) stats::dnorm(x, mu, sigma)) %*% df$n_peaks)
+    spec_df <- data.frame(ppm = grid, intensity = acc / max(acc))
+  }
+  
+  df$size_val <- if (log_size) log10(df$n_spectra) else df$n_spectra
+  cols <- .flag_colours()
+  size_scale <- if (log_size) {
+    ggplot2::scale_size(name = "Spectra (log scale)", range = c(2, 12),
+                        breaks = log10(sort(unique(df$n_spectra))[unique(round(seq(1, length(unique(df$n_spectra)), length.out = 4)))]),
+                        labels = function(x) round(10^x))
+  } else {
+    ggplot2::scale_size_area(name = "Spectra", max_size = 12,
+                             breaks = setdiff(pretty(c(0, max(df$n_spectra)), 4), 0))
+  }
+  g <- ggplot2::ggplot()
+  if (spectrum)
+    g <- g + ggplot2::geom_area(data = spec_df, ggplot2::aes(x = ppm, y = intensity),
+                                fill = "#4e79a7", colour = "#4e79a7", alpha = 0.3,
+                                linewidth = 0.4)
+  if (!is.null(arcs)) {
+    arcs$flag <- factor(arcs$flag, c("common", "rare", "unique"))
+    arcs <- arcs[order(arcs$flag), ]                      # coloured arcs on top
+    arcs$id  <- factor(arcs$id, unique(arcs$id))
+    g <- g + ggplot2::geom_path(data = arcs,
+                                ggplot2::aes(x = x, y = y, group = id, linewidth = n, colour = flag, text = text),
+                                alpha = 0.6, lineend = "round")
+  }
+  g <- g +
+    ggplot2::geom_point(data = df,
+                        ggplot2::aes(x = centre, y = 0, colour = flag, size = size_val, text = text)) +
+    ggplot2::scale_colour_manual(name = NULL, values = cols, drop = FALSE) +
+    size_scale +
+    ggplot2::scale_linewidth(name = "Shared spectra", range = c(0.3, 3)) +
+    ggplot2::scale_x_reverse() +
+    ggplot2::labs(x = paste0(nucleus, " Chemical Shift [ppm]"), y = NULL,
+                  title = paste0(nucleus, " NMR - peaks appearing together"),
+                  caption = "arc colour = rarer end of the pair") +
+    ggplot2::theme_minimal(base_size = 12) +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(),
+                   axis.text.y = ggplot2::element_blank(),
+                   legend.position = "bottom", legend.box = "vertical")
+  if (interactive) {
+    p <- plotly::plotly_build(plotly::ggplotly(g, tooltip = "text"))
+    # the filled pseudo-spectrum must not catch the hover of nodes sitting on it
+    p$x$data <- lapply(p$x$data, function(tr) {
+      if (!is.null(tr$fill) && tr$fill != "none") tr$hoverinfo <- "skip"
+      tr
+    })
+    # arcs start at the node centres and would win the hover there, so the
+    # arcs themselves are not hoverable; their tooltip sits on an invisible
+    # marker at the top of each arc instead
+    apex <- list()
+    p$x$data <- lapply(p$x$data, function(tr) {
+      if (identical(tr$mode, "lines") && is.null(tr$fill) || identical(tr$fill, "none")) {
+        if (!is.null(tr$text) && length(tr$text) > 0 && any(nzchar(tr$text))) {
+          i <- which.max(tr$y)
+          apex[[length(apex) + 1]] <<- list(x = tr$x[i], y = tr$y[i], text = tr$text[min(i, length(tr$text))])
+          tr$hoverinfo <- "skip"
+        }
+      }
+      tr
+    })
+    if (length(apex) > 0)
+      p <- plotly::add_trace(p, x = vapply(apex, `[[`, 0, "x"), y = vapply(apex, `[[`, 0, "y"),
+                             text = vapply(apex, `[[`, "", "text"), type = "scatter",
+                             mode = "markers", hoverinfo = "text", showlegend = FALSE,
+                             marker = list(size = 16, opacity = 0, color = "white"),
+                             inherit = FALSE)
+    return(p)
+  }
+  g
+}
