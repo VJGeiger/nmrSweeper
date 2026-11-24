@@ -1,19 +1,35 @@
-nucleus,xmin,xmax,label,colour
-11B,60,90,R3B trialkylborane,#e07b54
-11B,30,60,RB(OR)2 boronic acids/esters,#e0c354
-11B,15,33,boroxines (RBO)3,#7bc47b
-11B,0,15,R3B·L adducts,#54a0e0
-11B,-15,0,BR4- tetraalkylborates,#a054e0
-11B,-45,-15,BH4- borohydrides,#e054a0
-31P,40,70,R3P=O phosphine oxides,#e07b54
-31P,25,40,R3P=S phosphine sulfides,#e0c354
-31P,-5,25,phosphates / H3PO4 ref,#7bc47b
-31P,-20,0,R3P tertiary phosphines,#54a0e0
-31P,-60,-20,R2PH secondary phosphines,#a054e0
-31P,-100,-60,RPH2 primary phosphines,#e054a0
-13C,190,220,C=O ketones/aldehydes,#e07b54
-13C,160,190,C=O esters/acids/amides,#e0c354
-13C,100,160,aromatic/alkene,#7bc47b
-13C,60,100,C-O / C-N / C-X,#54a0e0
-13C,30,60,alkyl C-C,#a054e0
-13C,0,30,CH4/TMS region,#c8c8c8
+nucleus,xmin,xmax,label,colour,source
+11B,60,90,R3B trialkylborane,#e07b54,
+11B,30,60,RB(OR)2 boronic acids/esters,#e0c354,
+11B,15,33,boroxines (RBO)3,#7bc47b,
+11B,0,15,R3B·L adducts,#54a0e0,
+11B,-15,0,BR4- tetraalkylborates,#a054e0,
+11B,-45,-15,BH4- borohydrides,#e054a0,
+31P,40,70,R3P=O phosphine oxides,#e07b54,
+31P,25,40,R3P=S phosphine sulfides,#e0c354,
+31P,-5,25,phosphates / H3PO4 ref,#7bc47b,
+31P,-20,0,R3P tertiary phosphines,#54a0e0,
+31P,-60,-20,R2PH secondary phosphines,#a054e0,
+31P,-100,-60,RPH2 primary phosphines,#e054a0,
+13C,190,220,C=O ketones/aldehydes,#e07b54,
+13C,160,190,C=O esters/acids/amides,#e0c354,
+13C,100,160,aromatic/alkene,#7bc47b,
+13C,60,100,C-O / C-N / C-X,#54a0e0,
+13C,30,60,alkyl C-C,#a054e0,
+13C,0,30,CH4/TMS region,#c8c8c8,
+1H,10,13,-COOH,#e07b54,
+1H,9.5,10,-CHO,#e0c354,
+1H,6.0,8.7,Ar-H,#7bc47b,
+1H,5,9,C(=O)-NH-R,#54a0e0,
+1H,3.7,6.5,Vinyl-C-H,#a054e0,
+1H,1,5,R-OH,#e054a0,
+1H,3.7,3.9,O-CH3,#a8cf59,
+1H,2.3,3.0,C≡C-H,#5bc8b6,
+1H,0.9,2.0,alkyl C-H,#e25a65,
+7Li,-3,2,aq. Li+,#e07b54,
+7Li,-10,0,alkyl lithium,#e0c354,
+19F,-70,-20,-F-C=O,#e07b54,https://www.alfa-chemistry.com/organo-fluoro-chem/19f-nmr-chemical-shift-table.html
+19F,40,80,-CF3,#e0c354,https://www.alfa-chemistry.com/organo-fluoro-chem/19f-nmr-chemical-shift-table.html
+19F,80,140,-CF2-,#7bc47b,https://www.alfa-chemistry.com/organo-fluoro-chem/19f-nmr-chemical-shift-table.html
+19F,140,250,-CF-,#54a0e0,https://www.alfa-chemistry.com/organo-fluoro-chem/19f-nmr-chemical-shift-table.html
+19F,80,170,-ArF-,#a054e0,https://www.alfa-chemistry.com/organo-fluoro-chem/19f-nmr-chemical-shift-table.html
