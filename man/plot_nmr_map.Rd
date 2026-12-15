@@ -10,7 +10,12 @@ plot_nmr_map(
   ppm_min = NULL,
   ppm_max = NULL,
   interactive = TRUE,
-  show_legend = NULL
+  show_legend = NULL,
+  highlight = FALSE,
+  fade = 0.85,
+  by_researcher = TRUE,
+  bin_width = 0.5,
+  bw = NULL
 )
 }
 \arguments{
@@ -31,6 +36,30 @@ ggplot object suitable for saving.}
 \item{show_legend}{Logical. If TRUE, shows the researcher colour legend.
 Defaults to FALSE when interactive (tooltip suffices)
 and TRUE when static.}
+
+\item{highlight}{Logical. If TRUE, points are made more transparent the
+higher the density of peaks is at their chemical shift
+(the accumulated pseudo-spectrum, as in
+\code{\link{plot_all_density}}). Frequent signals fade
+into the background, rare and unique ones stand out.
+Default FALSE.}
+
+\item{fade}{Strength of the fading, between 0 (none) and 1 (points at
+the densest shift become invisible). Default 0.85. The
+density is square-root scaled before it is used, so that
+moderately frequent signals fade as well and not only the
+single strongest one.}
+
+\item{by_researcher}{Logical. If TRUE (default), points are coloured by
+researcher. If FALSE, all points have one colour
+(the researcher still appears in the hover text), so that
+only the transparency from \code{highlight} carries
+information.}
+
+\item{bin_width}{Clustering height in ppm for the density.}
+
+\item{bw}{Gaussian width in ppm for the density. NULL (default)
+selects it automatically.}
 }
 \value{
 A plotly or ggplot object.
