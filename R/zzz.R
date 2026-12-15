@@ -21,6 +21,38 @@
   cols
 }
 
+# -- console messages ---------------------------------------------------------
+# Informational messages go through .say(), so that `silent = TRUE` in a
+# function, or options(nmrSweeper.silent = TRUE) for the whole session, turns
+# them off. Warnings and errors are never silenced. The option can only
+# silence, it never overrides an explicit silent = TRUE.
+
+.is_silent <- function(silent = FALSE) {
+  isTRUE(silent) || isTRUE(getOption("nmrSweeper.silent", FALSE))
+}
+
+.say <- function(..., silent = FALSE) {
+  if (!.is_silent(silent)) message(...)
+  invisible(NULL)
+}
+
+# -- denominator for frequencies ----------------------------------------------
+# `observed` is the number of spectra found in the data after the nucleus
+# subset and exclude_ranges. A user-supplied total_spectra replaces it, e.g.
+# when the data were filtered (ppm window, researchers) before the call but the
+# frequencies should still refer to all spectra.
+
+.resolve_total <- function(total_spectra, observed) {
+  if (is.null(total_spectra)) return(observed)
+  if (!is.numeric(total_spectra) || length(total_spectra) != 1 ||
+      !is.finite(total_spectra) || total_spectra < 1)
+    stop("`total_spectra` must be a single positive number or NULL.")
+  if (total_spectra < observed)
+    stop("`total_spectra` (", total_spectra, ") is smaller than the number of ",
+         "spectra in the data (", observed, ").")
+  total_spectra
+}
+
 # -- peak subsetting ----------------------------------------------------------
 # uses: plot_all_density.R, plot_nmr_map.R, summarise_density.R, find_similar_peaks.R
 
@@ -43,7 +75,7 @@
 # -- range exclusion ----------------------------------------------------------
 # uses: plot_all_density.R, summarise_density.R
 
-.exclude_ranges <- function(sub, exclude_ranges) {
+.exclude_ranges <- function(sub, exclude_ranges, silent = FALSE) {
   if (is.null(exclude_ranges)) return(sub)
   keep <- rep(TRUE, nrow(sub))
   for (r in exclude_ranges) {
@@ -52,7 +84,7 @@
   }
   n_excluded <- sum(!keep)
   if (n_excluded > 0)
-    message("Excluded ", n_excluded, " peak(s) in specified ranges.")
+    .say("Excluded ", n_excluded, " peak(s) in specified ranges.", silent = silent)
   sub <- sub[keep, ]
   if (nrow(sub) == 0)
     stop("No peaks remain after applying exclude_ranges.")

@@ -3,43 +3,78 @@
 #' Peaks are clustered across spectra (as in \code{\link{summarise_density}})
 #' and placed on the chemical shift axis. An arc joins two clusters that occur
 #' in the same spectrum; arc thickness is the number of shared spectra.
-#' Arcs are coloured by the rarer of their two ends: red for \code{"rare"},
-#' yellow for \code{"unique"} clusters, grey otherwise.
+#' Arcs are coloured by the rarer of their two ends: red for \code{"unique"},
+#' yellow for \code{"rare"} and grey for \code{"common"} clusters. The colours
+#' can be changed with \code{options(nmrSweeper.flag_colours = ...)}.
 #'
 #' A spectrum is identified by researcher + file name.
+#'
+#' In the interactive version plotly does not draw the legends for node size
+#' and arc thickness. The hover text of the nodes and of the top of each arc
+#' gives the numbers instead.
 #'
 #' @param nmr_data A data frame from \code{\link{read_nmr_folder}}.
 #' @param nucleus Character, e.g. \code{"31P"}.
 #' @param bin_width Clustering height in ppm.
 #' @param thresh_common,thresh_rare Frequency thresholds for the flags, as in
-#'   \code{summarise_density}.
+#'   \code{\link{summarise_density}}: \code{"common"} if a cluster is in at
+#'   least \code{thresh_common} of the spectra, \code{"unique"} if it is in at
+#'   most \code{thresh_rare}, \code{"rare"} in between.
 #' @param min_shared Minimum shared spectra to draw an arc.
 #' @param spectrum Logical. Draw the accumulated pseudo-spectrum (as in
 #'   \code{\link{plot_all_density}}) behind the arcs. Default TRUE.
-#' @param bw Gaussian width of the pseudo-spectrum in ppm; NULL (default)
-#'   selects it automatically.
+#' @param bw Gaussian width of the pseudo-spectrum in ppm. \code{NULL}
+#'   (default) uses the median of the reported peak widths and falls back to a
+#'   Silverman-type estimate if there are none, as in
+#'   \code{\link{plot_all_density}}.
 #' @param log_size Logical. If FALSE (default), node area is proportional to
 #'   the number of spectra, relative to the cluster with the most spectra
 #'   (which gets the maximum size). If TRUE, node area follows log10 of the
 #'   number of spectra, which compresses large differences (useful for large
 #'   data sets).
-#' @param exclude_ranges Optional list of ppm ranges to drop.
-#' @param interactive Logical. Return a plotly plot (hover on the nodes shows
-#'   spectra, researchers and experiments).
+#' @param exclude_ranges Optional list of ppm ranges to drop, each a
+#'   two-element numeric vector, e.g. \code{list(c(17, 21))}.
+#' @param interactive Logical. Return a plotly plot. Hovering over a node shows
+#'   its shift, flag, number of spectra and researchers; hovering over the top
+#'   of an arc shows the two shifts and the number of shared spectra. Default
+#'   FALSE.
 #' @param tooltip_researchers,tooltip_files Logical. Add the names of the
-#'   researchers / the file names (experiments) to the hover text of the nodes.
-#'   Both are FALSE by default because for frequent peaks the lists get very
-#'   long; the tooltip then shows only the counts.
+#'   researchers (\code{tooltip_researchers}) or the file names, i.e. the
+#'   experiments (\code{tooltip_files}), to the hover text of the nodes. They
+#'   only have an effect when \code{interactive = TRUE}. Both are FALSE by
+#'   default because for frequent peaks the lists get very long; the hover text
+#'   then shows only the counts.
+#' @param total_spectra Number of spectra that the frequencies are divided by.
+#'   \code{NULL} (default) uses the number of distinct researcher + file name
+#'   pairs in the data after the nucleus is selected and \code{exclude_ranges}
+#'   are applied. Set it when the data were filtered before the call (for
+#'   instance to a ppm window) but the frequencies, and thereby the flags,
+#'   should still refer to all spectra. It must not be smaller than the number
+#'   of spectra in the data.
+#' @param silent Logical. If TRUE, informational messages are suppressed.
+#'   Warnings are not affected. Setting
+#'   \code{options(nmrSweeper.silent = TRUE)} has the same effect for all
+#'   functions. Default FALSE.
 #' @return A ggplot or plotly object.
 #' @export
+#' @examples
+#' data(example_31P)
+#' plot_cooccurrence(example_31P, nucleus = "31P")
+#'
+#' # frequencies relative to all spectra, although only a ppm window is plotted
+#' n_total <- nrow(unique(example_31P[example_31P$nucleus == "31P",
+#'                                    c("researcher", "filename")]))
+#' win <- example_31P[example_31P$shift > 40, ]
+#' plot_cooccurrence(win, nucleus = "31P", total_spectra = n_total)
 plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
                               thresh_common = 0.5, thresh_rare = 0.2,
                               min_shared = 2, spectrum = TRUE, bw = NULL,
                               log_size = FALSE, exclude_ranges = NULL, interactive = FALSE,
-                              tooltip_researchers = FALSE, tooltip_files = FALSE) {
+                              tooltip_researchers = FALSE, tooltip_files = FALSE,
+                              total_spectra = NULL, silent = FALSE) {
   .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
   sub <- .subset_nucleus(nmr_data, nucleus)
-  sub <- .exclude_ranges(sub, exclude_ranges)
+  sub <- .exclude_ranges(sub, exclude_ranges, silent = silent)
   sub$spectrum <- paste(sub$researcher, sub$filename, sep = "/")
   sub$cluster  <- .bin_peaks(sub, bin_width)$labels
   
@@ -52,7 +87,7 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
   df <- data.frame(centre = vapply(cl, function(k) mean(sub$shift[sub$cluster == k]), 0),
                    n_spectra = colSums(M))
   df$n_peaks <- tabulate(match(sub$cluster, cl), length(cl))
-  df$freq <- df$n_spectra / length(specs)
+  df$freq <- df$n_spectra / .resolve_total(total_spectra, length(specs))
   df$flag <- ifelse(df$freq >= thresh_common, "common",
                     ifelse(df$freq <= thresh_rare, "unique", "rare"))
   info <- function(k, col) sort(unique(sub[[col]][sub$cluster == k]))
@@ -100,22 +135,22 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
     ggplot2::scale_size_area(name = "Spectra", max_size = 12,
                              breaks = setdiff(pretty(c(0, max(df$n_spectra)), 4), 0))
   }
-  g <- ggplot2::ggplot()
+  g <- ggplot2::ggplot(mapping = ggplot2::aes(text = text))
   if (spectrum)
     g <- g + ggplot2::geom_area(data = spec_df, ggplot2::aes(x = ppm, y = intensity),
                                 fill = "#4e79a7", colour = "#4e79a7", alpha = 0.3,
-                                linewidth = 0.4)
+                                linewidth = 0.4, inherit.aes = FALSE)
   if (!is.null(arcs)) {
     arcs$flag <- factor(arcs$flag, c("common", "rare", "unique"))
     arcs <- arcs[order(arcs$flag), ]                      # coloured arcs on top
     arcs$id  <- factor(arcs$id, unique(arcs$id))
     g <- g + ggplot2::geom_path(data = arcs,
-                                ggplot2::aes(x = x, y = y, group = id, linewidth = n, colour = flag, text = text),
+                                ggplot2::aes(x = x, y = y, group = id, linewidth = n, colour = flag),
                                 alpha = 0.6, lineend = "round")
   }
   g <- g +
     ggplot2::geom_point(data = df,
-                        ggplot2::aes(x = centre, y = 0, colour = flag, size = size_val, text = text)) +
+                        ggplot2::aes(x = centre, y = 0, colour = flag, size = size_val)) +
     ggplot2::scale_colour_manual(name = NULL, values = cols, drop = FALSE) +
     size_scale +
     ggplot2::scale_linewidth(name = "Shared spectra", range = c(0.3, 3)) +

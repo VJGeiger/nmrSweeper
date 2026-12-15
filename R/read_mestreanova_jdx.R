@@ -185,10 +185,18 @@ read_mestreanova_jdx <- function(filepath) {
 #'
 #' @param folder Character string. Path to the root folder to search.
 #' @param cache  Character string or \code{NULL}. Optional path to an
-#'   \code{.rda} file for caching parsed results,
-#'   e.g. \code{"nmr_cache.rda"}. If the file exists, only new files are
-#'   parsed and appended to the cache. If \code{NULL} (default), no caching
-#'   is used.
+#'   \code{.rda} file in which the parsed peaks are stored,
+#'   e.g. \code{"nmr_cache.rda"}. If the file does not exist it is created
+#'   after the first read. If it exists, files that are already in the cache
+#'   (identified by their full path) are not read again; only new files are
+#'   parsed and appended. Files that were changed after they were cached are
+#'   not re-read: delete the cache file to force a complete re-read. If
+#'   \code{NULL} (default), no cache is used.
+#' @param silent Logical. If TRUE, the progress messages (cache loaded, files
+#'   found and parsed, cache updated) are not printed. Warnings, for example
+#'   about skipped files, are not affected. Setting
+#'   \code{options(nmrSweeper.silent = TRUE)} has the same effect for all
+#'   functions. Default FALSE.
 #' @return A data frame combining all parsed peak tables with columns
 #'   \code{shift}, \code{height}, \code{width}, \code{nucleus},
 #'   \code{solvent}, \code{date}, \code{filename}, \code{researcher}.
@@ -210,7 +218,9 @@ read_mestreanova_jdx <- function(filepath) {
 #'   nmr_data <- read_nmr_folder(example_folder)
 #'   str(nmr_data)
 #' }
-read_nmr_folder <- function(folder, cache = NULL) {
+read_nmr_folder <- function(folder, cache = NULL, silent = FALSE) {
+
+  say <- function(...) .say(..., silent = silent)
 
   if (!is.character(folder) || length(folder) != 1)
     stop("`folder` must be a single character string.")
@@ -250,7 +260,7 @@ read_nmr_folder <- function(folder, cache = NULL) {
       # normalise cached paths for reliable matching
       cached_files <- normalizePath(unique(cached_data$.filepath),
                                     mustWork = FALSE)
-      message("Cache loaded: ", nrow(cached_data), " peaks from ",
+      say("Cache loaded: ", nrow(cached_data), " peaks from ",
               length(cached_files), " previously parsed file(s).")
     }
   }
@@ -259,13 +269,13 @@ read_nmr_folder <- function(folder, cache = NULL) {
   new_files <- all_files[!all_files %in% cached_files]
 
   if (length(new_files) == 0) {
-    message("No new files found -- returning cached data.")
+    say("No new files found -- returning cached data.")
     result <- cached_data[, !names(cached_data) %in% ".filepath", drop = FALSE]
     result$date <- as.Date(result$date, origin = "1970-01-01")
     return(result)
   }
 
-  message("Found ", length(new_files), " new file(s) to parse",
+  say("Found ", length(new_files), " new file(s) to parse",
           if (!is.null(cache) && length(cached_files) > 0)
             paste0(" (", length(cached_files), " already cached)")
           else "", "...")
@@ -285,7 +295,7 @@ read_nmr_folder <- function(folder, cache = NULL) {
     return(data.frame())
   }
 
-  message("Successfully parsed ", length(results), " of ",
+  say("Successfully parsed ", length(results), " of ",
           length(new_files), " new file(s).")
 
   # -- combine ----------------------------------------------------------------
@@ -306,7 +316,7 @@ read_nmr_folder <- function(folder, cache = NULL) {
     if (!is.null(cache)) {
       nmr_cache <- combined
       save(nmr_cache, file = cache)
-      message("Cache updated: ", nrow(combined), " peaks from ",
+      say("Cache updated: ", nrow(combined), " peaks from ",
               length(unique(combined$.filepath)), " file(s) saved to ",
               basename(cache))
     }

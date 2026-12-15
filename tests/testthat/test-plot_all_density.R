@@ -161,7 +161,7 @@ test_that("nmr_reference_regions returns a data frame", {
 
 test_that("nmr_reference_regions has correct columns", {
   refs <- nmr_reference_regions("11B")
-  expect_named(refs, c("nucleus", "xmin", "xmax", "label", "colour"),
+  expect_named(refs, c("nucleus", "xmin", "xmax", "label", "colour", "source"),
                ignore.order = TRUE)
 })
 

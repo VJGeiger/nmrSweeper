@@ -4,13 +4,16 @@
 #'
 #' Given a parsed \code{nmr_data} data frame, automatically detects all
 #' nuclei present and saves one \code{\link{plot_nmr_map}} and one
-#' \code{\link{plot_all_density}} per nucleus to \code{output_dir}.
+#' \code{\link{plot_all_density}} per nucleus to \code{output_dir}. Set
+#' \code{density = FALSE} to save the maps only.
 #'
 #' @param nmr_data   A data frame from \code{\link{read_nmr_folder}}.
 #' @param output_dir Path to the directory where plots will be saved.
 #'                   Created if it does not exist. Default \code{"nmr_plots"}.
-#' @param nuclei     Character vector of nuclei to plot. \code{NULL} (default)
-#'                   plots all nuclei found in the data.
+#' @param nuclei     Character vector of one or more nuclei to plot, e.g.
+#'                   \code{c("11B", "31P")} (plural, unlike \code{nucleus} in
+#'                   the other functions). \code{NULL} (default) plots all
+#'                   nuclei found in the data.
 #' @param format     File format for saved plots. One of \code{"png"},
 #'                   \code{"pdf"}, or \code{"svg"}. Default \code{"png"}.
 #' @param width      Plot width in cm. Default 20.
@@ -18,7 +21,12 @@
 #' @param dpi        Resolution for raster formats. Default 150.
 #' @param density    Logical. If TRUE (default), also saves a
 #'                   \code{plot_all_density} plot per nucleus.
-#' @param ...        Additional arguments passed to \code{\link{plot_all_density}}.
+#' @param silent     Logical. If TRUE, the progress messages are not printed.
+#'                   Warnings are not affected. Setting
+#'                   \code{options(nmrSweeper.silent = TRUE)} has the same
+#'                   effect for all functions. Default FALSE.
+#' @param ...        Additional arguments passed to \code{\link{plot_all_density}}
+#'                   (the density plots only, not the maps).
 #' @return Invisibly returns a character vector of saved file paths.
 #' @importFrom ggplot2 ggsave
 #' @export
@@ -36,7 +44,10 @@ plot_nmr_bulk <- function(nmr_data,
                           height     = 12,
                           dpi        = 150,
                           density    = TRUE,
+                          silent     = FALSE,
                           ...) {
+
+  say <- function(...) .say(..., silent = silent)
 
   # -- input validation -------------------------------------------------------
   .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
@@ -69,14 +80,14 @@ plot_nmr_bulk <- function(nmr_data,
   # -- create output directory ------------------------------------------------
   if (!dir.exists(output_dir)) {
     dir.create(output_dir, recursive = TRUE)
-    message("Created output directory: ", output_dir)
+    say("Created output directory: ", output_dir)
   }
 
   # -- generate plots ---------------------------------------------------------
   saved <- character(0)
 
   for (nuc in nuclei) {
-    message("\nPlotting ", nuc, "...")
+    say("\nPlotting ", nuc, "...")
 
     # map plot
     map_file <- file.path(output_dir,
@@ -103,7 +114,7 @@ plot_nmr_bulk <- function(nmr_data,
       }
       if (!is.null(map_file)) {
         saved <- c(saved, map_file)
-        message("  Saved: ", basename(map_file))
+        say("  Saved: ", basename(map_file))
       }
     }, error = function(e) {
       warning("Could not plot map for ", nuc, ": ", conditionMessage(e))
@@ -121,13 +132,13 @@ plot_nmr_bulk <- function(nmr_data,
                         width = width, height = height,
                         units = "cm", dpi = dpi)
         saved <- c(saved, den_file)
-        message("  Saved: ", basename(den_file))
+        say("  Saved: ", basename(den_file))
       }, error = function(e) {
         warning("Could not plot density for ", nuc, ": ", conditionMessage(e))
       })
     }
   }
 
-  message("\nDone. ", length(saved), " file(s) saved to ", output_dir)
+  say("\nDone. ", length(saved), " file(s) saved to ", output_dir)
   invisible(saved)
 }

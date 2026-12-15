@@ -14,6 +14,8 @@
 #'                  Default 0.5 ppm.
 #' @param silent    Logical. If FALSE (default), prints a summary of matches
 #'                  to the console. If TRUE, returns the data frame quietly.
+#'                  \code{options(nmrSweeper.silent = TRUE)} has the same
+#'                  effect for all functions.
 #' @return A data frame of matching peaks with columns from the original
 #'   \code{nmr_data} plus \code{delta} (distance from query shift in ppm),
 #'   sorted by \code{delta} ascending. Returns an empty data frame if no
@@ -50,7 +52,7 @@ find_similar_peaks <- function(nmr_data,
   rownames(matches) <- NULL
 
   # -- print summary ----------------------------------------------------------
-  if (!silent) {
+  if (!.is_silent(silent)) {
     message("Searching for ", nucleus, " peaks within +/- ", tolerance,
             " ppm of ", shift, " ppm")
     message("")

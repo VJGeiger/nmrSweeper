@@ -21,13 +21,31 @@
 #'                     \code{list(c(1.5, 2.5))}. \code{NULL} excludes nothing.
 #' @param full         Logical. If FALSE (default), returns only bins flagged
 #'                     as \code{"rare"} or \code{"unique"}. If TRUE, returns
-#'                     all clusters.
-#' @param thresh_common  A peak cluster appearing in more than this fraction
+#'                     all clusters. Functions that look a cluster up by its
+#'                     position, such as \code{\link{peak_experiments}} and
+#'                     \code{\link{plot_summarise_density}}, need
+#'                     \code{full = TRUE}: common clusters are otherwise
+#'                     missing from the table.
+#' @param thresh_common  A peak cluster appearing in at least this fraction
 #'                     of spectra is flagged \code{"common"}. Default 0.5
-#'                     (more than half of all spectra).
-#' @param thresh_rare    A peak cluster appearing in fewer than this fraction
+#'                     (at least half of all spectra). Clusters between
+#'                     \code{thresh_rare} and \code{thresh_common} are flagged
+#'                     \code{"rare"}, see \code{thresh_rare}.
+#' @param thresh_rare    A peak cluster appearing in at most this fraction
 #'                     of spectra is flagged \code{"unique"} rather than
-#'                     \code{"rare"}. Default 0.2 (fewer than 1 in 5 spectra).
+#'                     \code{"rare"}. Default 0.2 (at most 1 in 5 spectra).
+#' @param total_spectra  Number of spectra that the frequencies are divided by.
+#'                     \code{NULL} (default) uses the number of distinct file
+#'                     names in the data after the nucleus is selected and
+#'                     \code{exclude_ranges} are applied. Set it when the data
+#'                     were filtered before the call (for instance to a ppm
+#'                     window) but the frequencies should still refer to all
+#'                     spectra. It must not be smaller than the number of
+#'                     spectra in the data.
+#' @param silent       Logical. If TRUE, the console summary is not printed.
+#'                     Warnings are not affected. Setting
+#'                     \code{options(nmrSweeper.silent = TRUE)} has the same
+#'                     effect for all functions. Default FALSE.
 #'
 #' @return A data frame with columns:
 #' \describe{
@@ -52,13 +70,22 @@
 #' data(example_31P)
 #' summarise_density(example_31P, nucleus = "31P")
 #' summarise_density(example_31P, nucleus = "31P", full = TRUE)
+#'
+#' # frequencies relative to all spectra, although only a ppm window is analysed
+#' n_total <- length(unique(example_31P$filename[example_31P$nucleus == "31P"]))
+#' win <- example_31P[example_31P$shift > 40, ]
+#' summarise_density(win, nucleus = "31P", total_spectra = n_total, full = TRUE)
 summarise_density <- function(nmr_data,
                               nucleus,
                               bin_width      = 0.5,
                               exclude_ranges = NULL,
                               full           = FALSE,
                               thresh_common  = 0.5,
-                              thresh_rare    = 0.2) {
+                              thresh_rare    = 0.2,
+                              total_spectra  = NULL,
+                              silent         = FALSE) {
+
+  say <- function(...) .say(..., silent = silent)
 
   # -- input validation -------------------------------------------------------
   .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
@@ -77,10 +104,10 @@ summarise_density <- function(nmr_data,
 
   # -- subset and exclude -----------------------------------------------------
   sub <- .subset_nucleus(nmr_data, nucleus)
-  sub <- .exclude_ranges(sub, exclude_ranges)
+  sub <- .exclude_ranges(sub, exclude_ranges, silent = silent)
 
   # -- total spectra count (denominator for frequency) -----------------------
-  total_spectra <- length(unique(sub$filename))
+  total_spectra <- .resolve_total(total_spectra, length(unique(sub$filename)))
 
   # -- binning ----------------------------------------------------------------
   bin_result  <- .bin_peaks(sub, bin_width)
@@ -132,20 +159,20 @@ summarise_density <- function(nmr_data,
   n_rare   <- sum(result$flag == "rare")
   n_unique <- sum(result$flag == "unique")
 
-  message(nucleus, " NMR peak summary")
-  message("  ", nrow(sub), " peaks across ",
-          total_spectra, " spectra, ",
-          nrow(result), " clusters (bin_width = ", bin_width, " ppm)")
-  message("")
-  message("COMMON  (>", round(thresh_common * 100), "% of spectra):  ", n_common)
-  message("RARE    (", round(thresh_rare * 100), "-",
-          round(thresh_common * 100), "%):  ", n_rare)
-  message("UNIQUE  (<", round(thresh_rare * 100), "%):  ", n_unique)
+  say(nucleus, " NMR peak summary")
+  say("  ", nrow(sub), " peaks across ",
+      total_spectra, " spectra, ",
+      nrow(result), " clusters (bin_width = ", bin_width, " ppm)")
+  say("")
+  say("COMMON  (>= ", round(thresh_common * 100), "% of spectra):  ", n_common)
+  say("RARE    (", round(thresh_rare * 100), "-",
+      round(thresh_common * 100), "%):  ", n_rare)
+  say("UNIQUE  (<= ", round(thresh_rare * 100), "%):  ", n_unique)
 
   if (!full) {
     result <- result[result$flag %in% c("rare", "unique"), ]
     if (nrow(result) == 0)
-      message("\nNo unusual peaks found. Use full = TRUE to see all peak clusters.")
+      say("\nNo unusual peaks found. Use full = TRUE to see all peak clusters.")
   }
 
   invisible(result)

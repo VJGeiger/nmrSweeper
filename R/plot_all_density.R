@@ -13,19 +13,30 @@
 #' @param bin_width      Binning window in ppm passed to \code{stats::cutree}
 #'                       as \code{h}. Peaks closer than this are merged.
 #'                       Default 0.5 ppm.
-#' @param bw             Gaussian sigma in ppm. \code{NULL} uses median peak
-#'                       width from data, falling back to Silverman's rule.
+#' @param bw             Gaussian sigma in ppm. \code{NULL} (default) uses
+#'                       the median of the reported peak widths (the
+#'                       \code{width} column; the median, not the mean) and
+#'                       falls back to a Silverman-type estimate,
+#'                       \eqn{0.9 s n^{-1/5}} with \eqn{s} the standard
+#'                       deviation of the shifts and \eqn{n} the number of
+#'                       peaks, if the data contain no widths.
 #' @param n_grid         Number of points on the ppm axis. Default 4000.
 #' @param ppm_min        Left limit (higher ppm). Defaults to max(shift) + 5.
 #' @param ppm_max        Right limit (lower ppm). Defaults to min(shift) - 5.
 #' @param show_regions   Logical. If TRUE, adds reference shift bands.
 #'                       Only supported for \code{"11B"}, \code{"31P"},
 #'                       \code{"13C"}. Default FALSE.
-#' @param fill_regions   Logical. Passed to \code{\link{add_reference_regions}}.
+#' @param fill_regions   Logical. Only used when \code{show_regions = TRUE};
+#'                       passed to \code{\link{add_reference_regions}}. Draws
+#'                       the reference regions as semi-transparent bands.
 #'                       Default TRUE.
-#' @param trim           Logical. If TRUE (default), x axis is limited to the
-#'                       data range. If FALSE, expands to cover the full
-#'                       reference region range and pads with zeros.
+#' @param trim           Logical. Only has an effect when
+#'                       \code{show_regions = TRUE}. If TRUE (default), the x
+#'                       axis is limited to the data range (\code{ppm_min},
+#'                       \code{ppm_max}), so reference regions outside it are
+#'                       cut off. If FALSE, the axis expands to cover all
+#'                       reference regions and the curve is padded with zeros
+#'                       outside the data.
 #' @param rug            Logical. If TRUE (default), adds a rug plot of raw
 #'                       peak positions as tick marks below the x axis.
 #' @param label_peaks    Integer. Number of tallest local maxima to label with
@@ -51,6 +62,11 @@
 #' @param interactive    Logical. If TRUE returns a plotly interactive plot
 #'                       with hover tooltips showing ppm and intensity.
 #'                       Default FALSE.
+#' @param silent         Logical. If TRUE, the console messages (number of
+#'                       peaks, clusters and sigma) are not printed. Warnings
+#'                       are not affected. Setting
+#'                       \code{options(nmrSweeper.silent = TRUE)} has the same
+#'                       effect for all functions. Default FALSE.
 #' @return A ggplot or plotly object.
 #' @importFrom ggplot2 ggplot aes geom_line geom_rug geom_text
 #' @importFrom ggplot2 geom_vline geom_hline scale_x_reverse scale_y_continuous
@@ -76,7 +92,8 @@ plot_all_density <- function(nmr_data,
                              vline          = NULL,
                              baseline       = TRUE,
                              exclude_ranges = NULL,
-                             interactive    = FALSE) {
+                             interactive    = FALSE,
+                             silent         = FALSE) {
   
   # -- input validation -------------------------------------------------------
   .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename"))
@@ -108,7 +125,7 @@ plot_all_density <- function(nmr_data,
   
   # -- subset and exclude -----------------------------------------------------
   sub <- .subset_nucleus(nmr_data, nucleus)
-  sub <- .exclude_ranges(sub, exclude_ranges)
+  sub <- .exclude_ranges(sub, exclude_ranges, silent = silent)
   
   # -- axis limits ------------------------------------------------------------
   if (is.null(ppm_min)) ppm_min <- max(sub$shift) + 5
@@ -134,9 +151,9 @@ plot_all_density <- function(nmr_data,
   bin_counts  <- bin_result$counts
   sigma       <- .select_sigma(sub, bw)
 
-  message("Peaks before binning: ", nrow(sub))
-  message("Clusters after merging: ", length(bin_centres))
-  message("Sigma: ", round(sigma, 4), " ppm")
+  .say("Peaks before binning: ", nrow(sub), silent = silent)
+  .say("Clusters after merging: ", length(bin_centres), silent = silent)
+  .say("Sigma: ", round(sigma, 4), " ppm", silent = silent)
   
   # -- vectorised accumulation ------------------------------------------------
   in_data   <- grid >= data_lo & grid <= data_hi
@@ -277,7 +294,14 @@ plot_all_density <- function(nmr_data,
   }
   
   if (interactive) {
-    return(plotly::ggplotly(g, tooltip = "text"))
+    p <- plotly::plotly_build(plotly::ggplotly(g, tooltip = "text"))
+    # the reference-region bands are filled polygons; they must not take over
+    # the hover of the curve beneath them
+    p$x$data <- lapply(p$x$data, function(tr) {
+      if (identical(tr$fill, "toself")) tr$hoverinfo <- "skip"
+      tr
+    })
+    return(p)
   }
 
   g

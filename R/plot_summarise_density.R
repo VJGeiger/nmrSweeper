@@ -26,6 +26,11 @@
 #'                    when \code{reciprocal = TRUE}.
 #' @param interactive Logical. If TRUE returns a plotly interactive plot.
 #'                    If FALSE (default) returns a ggplot object.
+#' @param silent      Logical. If TRUE, the message about clusters removed by
+#'                    \code{min_freq} is not printed. Warnings are not
+#'                    affected. Setting \code{options(nmrSweeper.silent =
+#'                    TRUE)} has the same effect for all functions.
+#'                    Default FALSE.
 #' @return A ggplot or plotly object.
 #' @importFrom ggplot2 ggplot aes geom_point scale_x_reverse scale_y_log10
 #' @importFrom ggplot2 scale_y_continuous scale_colour_manual scale_shape_manual
@@ -43,7 +48,8 @@ plot_summarise_density <- function(summary_df,
                                    min_freq    = 0.1,
                                    reciprocal  = TRUE,
                                    log_scale   = TRUE,
-                                   interactive = FALSE) {
+                                   interactive = FALSE,
+                                   silent      = FALSE) {
 
   # -- input validation -------------------------------------------------------
   .validate_nmr_data(summary_df, c("centre", "freq", "flag", "n_spectra", "researchers"))
@@ -60,9 +66,9 @@ plot_summarise_density <- function(summary_df,
                 ". Try lowering min_freq."))
 
   if (n_filtered > 0)
-    message(n_filtered, " peak cluster(s) removed by min_freq = ", min_freq,
-            " (appearing in <", round(min_freq * 100), "% of spectra). ",
-            "Use min_freq = 0 to see all.")
+    .say(n_filtered, " peak cluster(s) removed by min_freq = ", min_freq,
+         " (appearing in <", round(min_freq * 100), "% of spectra). ",
+         "Use min_freq = 0 to see all.", silent = silent)
 
   # -- compute y axis value ---------------------------------------------------
   if (reciprocal) {

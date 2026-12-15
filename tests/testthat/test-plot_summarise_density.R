@@ -41,7 +41,7 @@ test_that("plot_summarise_density works with min_freq = 0", {
 
 test_that("plot_summarise_density messages about filtered peaks", {
   expect_message(
-    plot_summarise_density(tbl, nucleus = "31P", min_freq = 0.5),
+    plot_summarise_density(tbl, nucleus = "31P", min_freq = 0.3),
     regexp = "removed"
   )
 })
