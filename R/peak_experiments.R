@@ -24,5 +24,5 @@
 peak_experiments <- function(summary_df, ppm) {
   .validate_nmr_data(summary_df, c("centre", "files"))
   i <- which.min(abs(summary_df$centre - ppm))
-  strsplit(summary_df$files[i], ", ", fixed = TRUE)[[1]]
+  .split_files(summary_df$files[i])[[1]]
 }

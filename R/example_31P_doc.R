@@ -23,10 +23,10 @@
 #' @details
 #' Three researchers are included:
 #' \itemize{
-#'   \item \strong{AB} — phosphine oxide compounds (~28-31 ppm), 2021-2022.
-#'   \item \strong{CD} — phosphonate compounds (~18 ppm), 2021-2022. Also
+#'   \item \strong{AB} - phosphine oxide compounds (~28-31 ppm), 2021-2022.
+#'   \item \strong{CD} - phosphonate compounds (~18 ppm), 2021-2022. Also
 #'     shows a recurring peak at ~42 ppm.
-#'   \item \strong{EF} — tertiary phosphines (~-3 ppm), 2023. Also shows
+#'   \item \strong{EF} - tertiary phosphines (~-3 ppm), 2023. Also shows
 #'     a recurring peak at ~42 ppm.
 #' }
 #' The shared peak at ~42 ppm in researchers CD and EF is consistent with

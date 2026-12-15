@@ -36,8 +36,8 @@
 #'                     \code{"rare"}. Default 0.2 (at most 1 in 5 spectra).
 #' @param total_spectra  Number of spectra that the frequencies are divided by.
 #'                     \code{NULL} (default) uses the number of distinct file
-#'                     names in the data after the nucleus is selected and
-#'                     \code{exclude_ranges} are applied. Set it when the data
+#'                     spectra (researcher + file name) in the data after the
+#'                     nucleus is selected and \code{exclude_ranges} are applied. Set it when the data
 #'                     were filtered before the call (for instance to a ppm
 #'                     window) but the frequencies should still refer to all
 #'                     spectra. It must not be smaller than the number of
@@ -107,7 +107,8 @@ summarise_density <- function(nmr_data,
   sub <- .exclude_ranges(sub, exclude_ranges, silent = silent)
 
   # -- total spectra count (denominator for frequency) -----------------------
-  total_spectra <- .resolve_total(total_spectra, length(unique(sub$filename)))
+  sub$spectrum  <- .spectrum_id(sub)
+  total_spectra <- .resolve_total(total_spectra, length(unique(sub$spectrum)))
 
   # -- binning ----------------------------------------------------------------
   bin_result  <- .bin_peaks(sub, bin_width)
@@ -119,7 +120,9 @@ summarise_density <- function(nmr_data,
   result <- as.data.frame(do.call(rbind, lapply(clusters, function(b) {
     rows        <- sub[sub$cluster == b, ]
     researchers <- unique(rows$researcher)
-    files       <- unique(rows$filename)
+    # one entry per spectrum (researcher + file name); equal file names of
+    # different researchers stay separate
+    files       <- rows$filename[!duplicated(rows$spectrum)]
 
     has_date   <- "date" %in% names(rows) && any(!is.na(rows$date))
     date_first <- if (has_date) as.character(min(rows$date, na.rm = TRUE)) else NA_character_
@@ -134,7 +137,7 @@ summarise_density <- function(nmr_data,
       date_first    = date_first,
       date_last     = date_last,
       researchers   = paste(sort(researchers), collapse = ", "),
-      files         = paste(sort(files),       collapse = ", "),
+      files         = .join_files(sort(files)),
       stringsAsFactors = FALSE
     )
   })), stringsAsFactors = FALSE)
@@ -151,8 +154,7 @@ summarise_density <- function(nmr_data,
   rownames(result) <- NULL
 
   # -- flag ------------------------------------------------------------------
-  result$flag <- ifelse(result$freq >= thresh_common, "common",
-                 ifelse(result$freq <= thresh_rare,   "unique", "rare"))
+  result$flag <- .flag_freq(result$freq, thresh_common, thresh_rare)
 
   # -- print summary ---------------------------------------------------------
   n_common <- sum(result$flag == "common")

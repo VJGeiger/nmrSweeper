@@ -84,15 +84,8 @@ plot_summarise_density <- function(summary_df,
   df$res_wrap <- wrap(df$researchers)
   if ("files" %in% names(df)) {
     # drop the prefix/suffix shared by all file names, keep what differs
-    f      <- strsplit(df$files, ", ", fixed = TRUE)
-    all_f  <- unique(unlist(f))
-    common <- function(x) { x <- strsplit(x, ""); n <- 0L
-    while (n < min(lengths(x)) && length(unique(vapply(x, `[`, "", n + 1L))) == 1L) n <- n + 1L
-    n }
-    pre <- if (length(all_f) > 1) common(all_f) else 0L
-    suf <- if (length(all_f) > 1) common(vapply(strsplit(all_f, ""), function(z) paste(rev(z), collapse = ""), "")) else 0L
-    short <- function(z) substr(z, pre + 1L, pmax(nchar(z) - suf, pre + 1L))
-    df$files_wrap <- wrap(vapply(f, function(z) paste(short(z), collapse = ", "), ""))
+    f <- .split_files(df$files)
+    df$files_wrap <- wrap(vapply(.shorten_names(f), .join_files, ""))
   } else df$files_wrap <- ""
   # -- colours ----------------------------------------------------------------
   colours <- .flag_colours()

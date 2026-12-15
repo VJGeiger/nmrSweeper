@@ -4,15 +4,24 @@ Version: 0.2.0
 Authors@R: 
     person("Valentin", "Geiger", , "geiger@westbor.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8794-2583"))
-Description: Reads picked peaks from exported JCAMP-DX files recursively
-    across a folder structure, aggregates them, and produces interactive 
-    stacked plots for visual quality control.
+Description: Reads the picked peaks of MestReNova-exported JCAMP-DX (.jdx)
+    files recursively across a folder structure and aggregates them across
+    spectra, researchers and nuclei. Peaks are clustered across all spectra
+    (complete linkage with a fixed ppm window) and each cluster is flagged as
+    common, rare or unique by the fraction of spectra it occurs in. The package
+    provides peak maps, accumulated pseudo-spectra, frequency summaries,
+    co-occurrence plots, a peak search and reference regions for 1H, 7Li, 11B,
+    13C, 19F and 31P, as static or interactive plots, to find recurring
+    contaminants, unusual signals and outliers in a group's NMR data.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
     ggplot2,
-    plotly	
+    grid,
+    plotly,
+    stats,
+    utils
 Suggests:
     htmlwidgets,
     knitr,

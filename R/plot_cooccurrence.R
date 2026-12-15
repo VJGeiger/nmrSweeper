@@ -75,7 +75,7 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
   .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
   sub <- .subset_nucleus(nmr_data, nucleus)
   sub <- .exclude_ranges(sub, exclude_ranges, silent = silent)
-  sub$spectrum <- paste(sub$researcher, sub$filename, sep = "/")
+  sub$spectrum <- .spectrum_id(sub)
   sub$cluster  <- .bin_peaks(sub, bin_width)$labels
   
   specs <- unique(sub$spectrum)
@@ -88,8 +88,7 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
                    n_spectra = colSums(M))
   df$n_peaks <- tabulate(match(sub$cluster, cl), length(cl))
   df$freq <- df$n_spectra / .resolve_total(total_spectra, length(specs))
-  df$flag <- ifelse(df$freq >= thresh_common, "common",
-                    ifelse(df$freq <= thresh_rare, "unique", "rare"))
+  df$flag <- .flag_freq(df$freq, thresh_common, thresh_rare)
   info <- function(k, col) sort(unique(sub[[col]][sub$cluster == k]))
   df$text <- vapply(seq_along(cl), function(i) {
     res <- info(cl[i], "researcher"); fil <- info(cl[i], "filename")
@@ -120,8 +119,8 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
   # pseudo-spectrum: Gaussians at the cluster centres, weighted by peak count
   if (spectrum) {
     sigma <- .select_sigma(sub, bw)
-    grid  <- seq(min(df$centre) - 5 * sigma - 2, max(df$centre) + 5 * sigma + 2, length.out = 4000)
-    acc   <- as.vector(outer(grid, df$centre, function(x, mu) stats::dnorm(x, mu, sigma)) %*% df$n_peaks)
+    grid  <- .density_grid(range(df$centre), pad = 5 * sigma + 2)
+    acc   <- .density_curve(grid, df$centre, df$n_peaks, sigma)
     spec_df <- data.frame(ppm = grid, intensity = acc / max(acc))
   }
   
@@ -172,15 +171,10 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
     # arcs start at the node centres and would win the hover there, so the
     # arcs themselves are not hoverable; their tooltip sits on an invisible
     # marker at the top of each arc instead
-    apex <- list()
+    arcs_tr <- Filter(.is_arc_trace, p$x$data)
+    apex    <- Filter(Negate(is.null), lapply(arcs_tr, .arc_apex))
     p$x$data <- lapply(p$x$data, function(tr) {
-      if (identical(tr$mode, "lines") && is.null(tr$fill) || identical(tr$fill, "none")) {
-        if (!is.null(tr$text) && length(tr$text) > 0 && any(nzchar(tr$text))) {
-          i <- which.max(tr$y)
-          apex[[length(apex) + 1]] <<- list(x = tr$x[i], y = tr$y[i], text = tr$text[min(i, length(tr$text))])
-          tr$hoverinfo <- "skip"
-        }
-      }
+      if (.is_arc_trace(tr) && !is.null(.arc_apex(tr))) tr$hoverinfo <- "skip"
       tr
     })
     if (length(apex) > 0)
@@ -192,4 +186,17 @@ plot_cooccurrence <- function(nmr_data, nucleus, bin_width = 0.5,
     return(p)
   }
   g
+}
+# -- helpers for the interactive arcs ---------------------------------------
+# a plotly trace that is an arc (a line without fill)
+.is_arc_trace <- function(tr) {
+  (identical(tr$mode, "lines") && is.null(tr$fill)) || identical(tr$fill, "none")
+}
+
+# position and hover text of the top of an arc trace; NULL if it has no text
+.arc_apex <- function(tr) {
+  if (!.is_arc_trace(tr) || is.null(tr$text) || length(tr$text) == 0 ||
+      !any(nzchar(tr$text))) return(NULL)
+  i <- which.max(tr$y)
+  list(x = tr$x[i], y = tr$y[i], text = tr$text[min(i, length(tr$text))])
 }

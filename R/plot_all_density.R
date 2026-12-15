@@ -159,9 +159,7 @@ plot_all_density <- function(nmr_data,
   in_data   <- grid >= data_lo & grid <= data_hi
   grid_data <- grid[in_data]
   
-  gauss_matrix     <- outer(grid_data, bin_centres,
-                            FUN = function(x, mu) dnorm(x, mean = mu, sd = sigma))
-  accumulated_data <- as.vector(gauss_matrix %*% bin_counts)
+  accumulated_data <- .density_curve(grid_data, bin_centres, bin_counts, sigma)
   
   # -- pad outside data range -------------------------------------------------
   accumulated <- numeric(n_grid)
@@ -240,7 +238,7 @@ plot_all_density <- function(nmr_data,
                                  colour    = "grey40")
   }
   
-  # spectrum line — fixed or varying width
+  # spectrum line: fixed or varying width
   if (vary_linewidth) {
     g <- g + ggplot2::geom_line(
       ggplot2::aes(linewidth = linewidth_val),

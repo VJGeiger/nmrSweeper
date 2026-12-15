@@ -80,9 +80,8 @@ plot_nmr_map <- function(nmr_data, nucleus, ppm_min = NULL, ppm_max = NULL,
     sp    <- nmr_sub[ok, ]
     bins  <- .bin_peaks(sp, bin_width)
     sigma <- .select_sigma(sp, bw)
-    grid  <- seq(min(sp$shift) - 4 * sigma, max(sp$shift) + 4 * sigma, length.out = 3000)
-    acc   <- as.vector(outer(grid, bins$centres,
-                             function(x, mu) stats::dnorm(x, mu, sigma)) %*% bins$counts)
+    grid  <- .density_grid(range(sp$shift), pad = 4 * sigma)
+    acc   <- .density_curve(grid, bins$centres, bins$counts, sigma)
     dens  <- sqrt(acc / max(acc))                          # 0..1, compressed
     nmr_sub$alpha_pt[ok] <- 1 - fade * stats::approx(grid, dens, sp$shift)$y
   }

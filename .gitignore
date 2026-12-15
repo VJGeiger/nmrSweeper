@@ -64,3 +64,6 @@ vignettes/.quarto/
 !data/*.rda
 !data/nmr_regions.rda
 !data/example_31P.rda
+
+# LibreOffice lock files
+.~lock.*#

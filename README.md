@@ -240,8 +240,8 @@ plot_nmr_bulk(nmr_data, output_dir = "reports/")
 - MestReNova JCAMP-DX export only
   - If you have files from other software that do not work, send them to me if possible. 
 - Reads picked peaks only - does not parse raw spectral data
-- Regions only available for: <sup>13</sup>C, <sup>11</sup>B, <sup>31</sup>P
-- Reference regions for <sup>13</sup>C, <sup>11</sup>B, and <sup>31</sup>P are preliminary — verify against your target compound class before interpreting region assignments.
+- Regions only available for: <sup>1</sup>H, <sup>7</sup>Li, <sup>11</sup>B, <sup>13</sup>C, <sup>19</sup>F, <sup>31</sup>P
+- Reference regions are preliminary — verify against your target compound class before interpreting region assignments.
 
 ---
 

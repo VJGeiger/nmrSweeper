@@ -1,5 +1,8 @@
 # R/globals.R
 
+#' @importFrom utils globalVariables
+NULL
+
 utils::globalVariables(c(
   # plot_all_density
   "ppm",
@@ -24,6 +27,22 @@ utils::globalVariables(c(
   "researchers",
   "y_val",
   
+  # plot_nmr_map (highlight)
+  "alpha_pt",
+
+  # plot_summarise_density (tooltips)
+  "res_wrap",
+  "files_wrap",
+
+  # plot_cooccurrence, plot_cooccurrence_tiers (ggplot aesthetics)
+  "x",
+  "xend",
+  "y",
+  "yend",
+  "id",
+  "n",
+  "size_val",
+
   # find_similar_peaks
   "delta",
   "date",

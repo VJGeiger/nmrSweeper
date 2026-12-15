@@ -3,7 +3,7 @@
 
 # -- flag colours -------------------------------------------------------------
 # one place for the colours of the common / rare / unique flags, used by
-# plot_summarise_density(), plot_cooccurrence() and plot_cooccurrence_heatmap().
+# plot_summarise_density(), plot_cooccurrence() and plot_cooccurrence_tiers().
 # Override per session with e.g.
 #   options(nmrSweeper.flag_colours = c(rare = "#e67e22", unique = "#8e44ad"))
 
@@ -127,4 +127,81 @@
   if (length(missing_cols) > 0)
     stop(paste("Missing required columns:",
                paste(missing_cols, collapse = ", ")))
+}
+# -- spectrum identity --------------------------------------------------------
+# A spectrum is identified by researcher + file name, so that two researchers
+# who both have a file called "1.jdx" are two spectra. Every function that
+# counts spectra (frequencies, co-occurrence) uses this one definition.
+
+.spectrum_id <- function(df) paste(df$researcher, df$filename, sep = "/")
+
+# -- flags --------------------------------------------------------------------
+# common: freq >= thresh_common; unique: freq <= thresh_rare; rare: in between.
+# The one place where the rule is written down.
+
+.flag_freq <- function(freq, thresh_common, thresh_rare) {
+  ifelse(freq >= thresh_common, "common",
+         ifelse(freq <= thresh_rare, "unique", "rare"))
+}
+
+# -- cache --------------------------------------------------------------------
+# internal columns the cache file adds to the parsed table (removed before return)
+.cache_cols <- c(".filepath", ".mtime", ".size")
+
+# -- file lists in the summary table ------------------------------------------
+# summarise_density() stores the files of a cluster as one string; the join and
+# the split live here so that they cannot drift apart. A file name that itself
+# contains .file_sep would be split wrongly.
+
+.file_sep    <- ", "
+.join_files  <- function(x) paste(x, collapse = .file_sep)
+.split_files <- function(x) strsplit(x, .file_sep, fixed = TRUE)
+
+# -- shortening file names for tooltips ---------------------------------------
+# Removes the prefix and suffix that all names share, keeps what differs.
+# `f` is a list of character vectors.
+
+.common_prefix_len <- function(x) {
+  if (length(x) < 2) return(0L)
+  ch <- strsplit(x, "")
+  n  <- 0L
+  m  <- min(lengths(ch))
+  while (n < m && length(unique(vapply(ch, `[`, "", n + 1L))) == 1L) n <- n + 1L
+  n
+}
+
+.shorten_names <- function(f) {
+  all_f <- unique(unlist(f))
+  pre   <- .common_prefix_len(all_f)
+  rev_f <- vapply(strsplit(all_f, ""), function(z) paste(rev(z), collapse = ""), "")
+  suf   <- .common_prefix_len(rev_f)
+  lapply(f, function(z) substr(z, pre + 1L, pmax(nchar(z) - suf, pre + 1L)))
+}
+
+# -- Gaussian pseudo-spectrum -------------------------------------------------
+# Sum of Gaussians (width sigma) at `centres`, weighted by `weights`, evaluated
+# on `x`. Used by plot_all_density(), plot_cooccurrence() and plot_nmr_map().
+
+.density_curve <- function(x, centres, weights, sigma) {
+  as.vector(outer(x, centres, function(x, mu) stats::dnorm(x, mu, sigma)) %*% weights)
+}
+
+# evenly spaced grid over `rng` (c(min, max)) extended by `pad` ppm on both sides
+.density_grid <- function(rng, pad, n = 4000) {
+  seq(rng[1] - pad, rng[2] + pad, length.out = n)
+}
+
+# -- plausible shift range ----------------------------------------------------
+# Expected range of a nucleus = lowest xmin to highest xmax of its reference
+# regions (nmr_regions), widened by `tol` (fraction of that range) on both
+# sides. NULL if there is no check: tol is NULL or the nucleus has no regions.
+
+.shift_limits <- function(nucleus, tol = 0.05) {
+  if (is.null(tol) || length(nucleus) != 1 || is.na(nucleus)) return(NULL)
+  refs <- tryCatch(nmr_reference_regions(nucleus), error = function(e) NULL)
+  if (is.null(refs)) return(NULL)
+  lo  <- min(refs$xmin)
+  hi  <- max(refs$xmax)
+  pad <- tol * (hi - lo)
+  c(lo - pad, hi + pad)
 }

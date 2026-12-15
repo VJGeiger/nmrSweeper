@@ -5,7 +5,7 @@
   .validate_nmr_data(nmr_data, c("shift", "nucleus", "filename", "researcher"))
   sub <- .subset_nucleus(nmr_data, nucleus)
   sub <- .exclude_ranges(sub, exclude_ranges, silent = silent)
-  sub$spectrum <- paste(sub$researcher, sub$filename, sep = "/")
+  sub$spectrum <- .spectrum_id(sub)
   sub$cluster  <- .bin_peaks(sub, bin_width)$labels
   specs <- unique(sub$spectrum)
   cl    <- sort(unique(sub$cluster))
@@ -15,8 +15,7 @@
   df <- data.frame(centre = vapply(cl, function(k) mean(sub$shift[sub$cluster == k]), 0),
                    n_spectra = colSums(M))
   df$freq <- df$n_spectra / .resolve_total(total_spectra, length(specs))
-  df$flag <- ifelse(df$freq >= thresh_common, "common",
-             ifelse(df$freq <= thresh_rare, "unique", "rare"))
+  df$flag <- .flag_freq(df$freq, thresh_common, thresh_rare)
   df$researchers <- I(lapply(cl, function(k) sort(unique(sub$researcher[sub$cluster == k]))))
   df$files       <- I(lapply(cl, function(k) sort(unique(sub$filename[sub$cluster == k]))))
   list(df = df, co = co)

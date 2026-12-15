@@ -7,7 +7,7 @@
 #' compiled from published reference tables. Used by
 #' \code{\link{add_reference_regions}} to annotate accumulated spectra.
 #'
-#' @format A data frame with 5 columns:
+#' @format A data frame with 6 columns:
 #' \describe{
 #'   \item{nucleus}{Nucleus label, e.g. \code{"11B"}, \code{"31P"},
 #'     \code{"13C"}.}
@@ -15,6 +15,8 @@
 #'   \item{xmax}{Upper bound of the shift window (ppm).}
 #'   \item{label}{Human-readable functional group description.}
 #'   \item{colour}{Hex colour code for the annotation band.}
+#'   \item{source}{Where the values come from (URL or reference); empty
+#'     where not recorded.}
 #' }
 #'
 #' @details

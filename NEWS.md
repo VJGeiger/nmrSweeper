@@ -11,6 +11,27 @@
   Use it when the data were filtered (ppm window, researchers) before the call
   but the frequencies should still refer to all spectra.
 
+## Behaviour changes
+- **Renamed** `read_mestreanova_jdx()` to `read_proc_file()` (file `R/read_proc_file.R`). The old name is gone, there is no alias.
+- A spectrum is now identified by researcher + file name everywhere.
+  `summarise_density()` used to count file names only, so equal file names of
+  different researchers were one spectrum there and two in the co-occurrence plots.
+- `read_nmr_folder(cache =)` stores size and modification time of each file and
+  re-reads files that changed. Caches written by earlier versions are rebuilt once.
+- The shift sanity check no longer uses a fixed [-300, 300] ppm window. The
+  expected range of a nucleus is that of its reference regions (`nmr_regions`)
+  widened by `shift_tol` (default 5% of the range). Nuclei without reference
+  regions are not checked.
+
+## Internal
+- The flag rule (common / rare / unique) is written once (`.flag_freq()`).
+- One Gaussian pseudo-spectrum function and one grid helper instead of three
+  copies; `plot_nmr_map(highlight = TRUE)` now uses the same grid size as the
+  other plots. Removed `<<-` from `plot_cooccurrence()`.
+- `DESCRIPTION` text updated; `stats`, `utils` and `grid` added to Imports;
+  `.Rbuildignore` fixed (trailing comments made the patterns not match);
+  committed LibreOffice lock file removed.
+
 ## Documentation
 - Documented `tooltip_researchers`, `tooltip_files`, `log_size`, `ppm_step`,
   `exclude_ranges` and the missing legend of the interactive co-occurrence plots.

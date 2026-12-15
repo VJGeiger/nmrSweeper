@@ -30,7 +30,7 @@ reference:
     desc: "Functions for reading MestReNova JCAMP-DX files"
     contents:
       - read_nmr_folder
-      - read_mestreanova_jdx
+      - read_proc_file
   - title: "Visualisation"
     desc: "Interactive and static NMR plots"
     contents:

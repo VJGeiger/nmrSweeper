@@ -3,7 +3,7 @@
 # co-occurrence plots (no ggplot warnings, real line breaks in hover text)
 
 data(example_31P, package = "nmrSweeper")
-n_files <- length(unique(example_31P$filename[example_31P$nucleus == "31P"]))
+n_files <- nrow(unique(example_31P[example_31P$nucleus == "31P", c("researcher", "filename")]))
 n_pairs <- nrow(unique(example_31P[example_31P$nucleus == "31P",
                                    c("researcher", "filename")]))
 

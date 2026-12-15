@@ -18,14 +18,14 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 ### v0.2.1 - bug fixes
 - [ ] for too many datapoints in the bulk map conversion, omit the legend for the plots
 - [ ] maybe: test on all SOC data
-- [ } shift snity check, get rid of the ahrd coded 300 ppm
+- [x] shift sanity check: range from the reference regions +- 5%, no hard-coded 300 ppm
 
 ---
 
 ## v0.3.0
 - [ ] researcher from filename fall back extract from jdx
-- [ ] change the vignette: unstead of getting started: case study, add a gif in the readme
-- [ ] plot a timeline of aquired nmr for oversight of nmr measurements
+- [ ] change the vignette: instead of getting started: case study, add a gif in the readme
+- [ ] plot a timeline of acquired nmr for oversight of nmr measurements
 - [ ] reference data for solvents for 1H 13C
 - [ ] in `plot_nmr_map`: the width of the whole spectrum set to be more flexible (+-10% or set for specific nucleus)
 
@@ -40,10 +40,10 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [ ] flagging artifacts
 - [ ] correlation plots for peaks
 - [ ] include optional preprocessing from the jcamp/jdx onwards
-- [ ] correlations of different heteronuecleii
+- [ ] correlations of different heteronuclei
 - [ ] decomposition of data onto users
 - [ ] overview statistics and user-resolved statistics
-- [ ] deconvolution of multipletts
+- [ ] deconvolution of multiplets
 - [ ] add optional summary statistics
 - [ ] reducing/merging of data with a lot of experimentalists
 - [ ] check if this can be applied to time resolved data
@@ -62,5 +62,5 @@ The roadmap summarizes what features are upcoming and some ideas. Roughly ordere
 - [x] workflow for github to check
 - [x] add reference data for showing regions of the nmr spectrum as a proof-of-concept
 - [x] Enhance the early readme documentation  
-- [x] pkdown site
+- [x] pkgdown site
 
